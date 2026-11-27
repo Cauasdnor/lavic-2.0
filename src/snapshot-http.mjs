@@ -1,6 +1,10 @@
 const listPath = '/snapshots';
 const detailPath = /^\/snapshots\/([^/]+)$/;
 
+function onIdlePoolError() {
+  console.error('Snapshot reader lost an idle database connection');
+}
+
 function json(res, status, body) {
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
@@ -13,6 +17,9 @@ function json(res, status, body) {
 async function readSnapshots(pool, scope, id) {
   const client = await pool.connect();
   let discard = false;
+  const onClientError = () => { discard = true; };
+  // pg only forwards client errors to the pool while the client is idle.
+  client.on('error', onClientError);
   try {
     await client.query('BEGIN READ ONLY');
     await client.query(`SELECT set_config('lavic.company_id', $1, true),
@@ -27,15 +34,20 @@ async function readSnapshots(pool, scope, id) {
     await client.query('COMMIT');
     return result;
   } catch (error) {
-    try { await client.query('ROLLBACK'); } catch { discard = true; }
+    if (!discard) {
+      try { await client.query('ROLLBACK'); } catch { discard = true; }
+    }
     throw error;
   } finally {
+    client.removeListener('error', onClientError);
     client.release(discard);
   }
 }
 
 // The host resolves an opaque credential to trusted scope, or returns no session.
 export function createSnapshotHandler({ pool, resolveSession }) {
+  // pg discards failed idle clients itself; the pool still emits an error.
+  if (!pool.listeners('error').includes(onIdlePoolError)) pool.on('error', onIdlePoolError);
   return async (req, res) => {
     const path = req.url.split('?', 1)[0];
     const detail = detailPath.exec(path);

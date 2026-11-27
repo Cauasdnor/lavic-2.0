@@ -11,9 +11,13 @@ A integração usa a migração `001_read_isolation.sql` sem mudanças. A Demo 0
 
 Cada retrato contém apenas `snapshot_id` e `label`. As respostas são JSON com `Cache-Control: no-store`. Sem sessão: `401`. Vínculo ausente, revogado, desatualizado ou sem `consultar`: `403` genérico. Para um leitor autorizado, um ID inexistente e um ID exclusivo de outra empresa dão o mesmo `404`. Outros métodos nas rotas reconhecidas dão `405` (`Allow: GET`). Falhas internas dão `500` sem detalhes do banco.
 
+O esquema atual aceita `snapshot_id` vazio, mas a rota de detalhe exige um segmento não vazio. Antes de adicionar um escritor para o catálogo, é preciso validar que todo ID gravado pode ser endereçado pela rota de detalhe. A migração continua inalterada neste recorte.
+
 `createSnapshotHandler({ pool, resolveSession })`, de `src/snapshot-http.mjs`, adapta as duas rotas ao `node:http`. O host fornece um pool dedicado com login que herda apenas `lavic_read`, e um resolvedor server-side que retorna `{ companyId, actorId, membershipVersion }` ou nenhuma sessão (retorno síncrono ou assíncrono). A versão é texto decimal canônico positivo. Empresa, ator e versão nunca são aceitos como valores de escopo enviados na URL, nos cabeçalhos ou no corpo. No teste, o único uso do cabeçalho `Authorization` é localizar uma sessão sintética em memória por token opaco efêmero. Isso não é autenticação de produção.
 
 O handler obtém o contexto antes de tomar a conexão, usa `BEGIN READ ONLY` e `set_config(..., true)` com parâmetros. Um único `SELECT` decide a autorização sob RLS e lê os retratos na mesma visão do banco. A conexão é devolvida após `COMMIT` ou `ROLLBACK`, antes da resposta, e descartada se o rollback falhar. Revogações já confirmadas são observadas na próxima leitura; o recorte não promete interromper uma consulta em andamento. A listagem é integral apenas para o catálogo sintético; não é uma API paginada para dados de produção.
+
+Se o banco desconectar um cliente ocioso, o `pg` o remove do pool e o handler registra apenas uma mensagem genérica. Se a conexão cair durante uma leitura, a requisição recebe `500` genérico e a conexão é descartada. Não há nova tentativa automática: uma próxima requisição pode usar uma conexão nova.
 
 O gate usa `pg` como dependência de desenvolvimento, com versão exata no lockfile: fornece parâmetros nativos do protocolo e permite provar o reaproveitamento da conexão, em vez de abrir um processo `psql` por requisição. Referências: [transações de node-postgres](https://node-postgres.com/features/transactions), [parâmetros](https://node-postgres.com/features/queries) e [pool](https://node-postgres.com/apis/pool).
 
@@ -38,3 +42,8 @@ Se necessário, defina `LD_LIBRARY_PATH` para as bibliotecas da instalação por
 - RED: com um handler inicial que retornava `501`, as seis verificações HTTP falharam nos códigos esperados; as 16 verificações SQL já passavam.
 - GREEN: PostgreSQL 17.12, 16 verificações SQL e 6 subtestes HTTP passaram; a suíte Node passou com 123 testes, sem falhas ou skips.
 - `git diff --exit-code 749b759 -- dist` e `git diff --exit-code 98313ce -- db/migrations` sem diferenças. O `npm audit` ainda aponta o mesmo aviso de severidade baixa do `esbuild` encontrado na base; esta integração não usa o servidor de desenvolvimento desse pacote.
+
+### Regressão de desconexão
+
+- RED: desconectar o cliente ocioso produziu um erro não tratado no pool. Após corrigir esse caminho, desconectar o cliente enquanto a leitura aguardava um bloqueio confirmou o erro não tratado no cliente emprestado.
+- GREEN: no PostgreSQL 17.12 descartável, ambos os testes se recuperaram com um novo PID e sem contexto residual. O teste em andamento recebeu somente o `500` genérico; o teste de timeout continuou reutilizando o mesmo PID após o rollback. Passaram 16 verificações SQL, 9 subtestes HTTP e 123 testes Node, sem skips.

@@ -3,6 +3,7 @@ import { once } from 'node:events';
 import { createServer, request } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import pg from 'pg';
 import { createSnapshotHandler } from '../../src/snapshot-http.mjs';
 
@@ -23,6 +24,7 @@ function session(companyId, actorId, membershipVersion = '2') {
 
 const a = session('a', 'alice');
 const b = session('b', 'bob');
+const empty = session('c', 'carol');
 const stale = session('a', 'alice', '1');
 const revoked = session('a', 'revoked');
 const importer = session('a', 'importer');
@@ -31,9 +33,20 @@ const rowA = { snapshot_id: '01', label: 'only A' };
 const rowB = { snapshot_id: '01', label: 'only B' };
 const rowB2 = { snapshot_id: '02', label: 'B exclusive' };
 
+async function waitUntil(check, failure) {
+  const deadline = performance.now() + 1500;
+  do {
+    if (await check()) return;
+    await delay(10);
+  } while (performance.now() < deadline);
+  assert.fail(failure);
+}
+
 await test('snapshot HTTP against the disposable PostgreSQL cluster', async t => {
-  const pool = new pg.Pool({ ...db, user: 'gate_reader', password: readerPassword, max: 1 });
-  const { rows: [{ pid }] } = await pool.query('SELECT pg_backend_pid() AS pid');
+  const pool = new pg.Pool({ ...db, user: 'gate_reader', password: readerPassword, max: 1, statement_timeout: 3000,
+    application_name: 'lavic_http_gate_reader' });
+  const readerPid = async () => (await pool.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;
+  const pid = await readerPid();
   const server = createServer(createSnapshotHandler({
     pool, resolveSession: req => sessions.get(req.headers.authorization),
   }));
@@ -48,6 +61,8 @@ await test('snapshot HTTP against the disposable PostgreSQL cluster', async t =>
       res.on('end', () => {
         try {
           assert.equal(res.headers['cache-control'], 'no-store');
+          assert.equal(res.headers['content-type'], 'application/json; charset=utf-8');
+          if (res.statusCode === 405) assert.equal(res.headers.allow, 'GET');
           resolve([res.statusCode, JSON.parse(Buffer.concat(chunks))]);
         } catch (error) { reject(error); }
       });
@@ -56,13 +71,13 @@ await test('snapshot HTTP against the disposable PostgreSQL cluster', async t =>
     req.on('error', reject);
     req.end(body);
   });
-  async function assertUnscoped() {
+  async function assertUnscoped(expectedPid = pid) {
     const { rows } = await pool.query(`SELECT pg_backend_pid() AS pid,
       (SELECT count(*)::int FROM lavic.snapshot) AS count,
       nullif(current_setting('lavic.company_id', true), '') IS NULL
         AND nullif(current_setting('lavic.actor_id', true), '') IS NULL
         AND nullif(current_setting('lavic.membership_version', true), '') IS NULL AS clear`);
-    assert.deepEqual(rows, [{ pid, count: 0, clear: true }]);
+    assert.deepEqual(rows, [{ pid: expectedPid, count: 0, clear: true }]);
   }
 
   try {
@@ -73,6 +88,11 @@ await test('snapshot HTTP against the disposable PostgreSQL cluster', async t =>
       assert.deepEqual(await call('/snapshots/01', b), [200, rowB]);
       assert.deepEqual(await call('/snapshots/02', b), [200, rowB2]);
       await assertUnscoped();
+    });
+
+    await t.test('returns an empty list to an authorized reader with no snapshots', async () => {
+      assert.deepEqual(await call('/snapshots', empty), [200, []]);
+      assert.deepEqual(await call('/snapshots/01', empty), [404, { error: 'not_found' }]);
     });
 
     await t.test('requires an opaque session and ignores request-supplied scope', async () => {
@@ -108,6 +128,21 @@ await test('snapshot HTTP against the disposable PostgreSQL cluster', async t =>
     // Only the test opens this separate connection; the HTTP handler receives the reader pool alone.
     const admin = new pg.Client({ ...db, user: 'gate_bootstrap', password: bootstrapPassword });
     await admin.connect();
+    async function terminateReader(targetPid) {
+      const { rows } = await admin.query(`SELECT pg_terminate_backend(pid, 750) AS stopped
+        FROM pg_stat_activity WHERE pid = $1 AND usename = 'gate_reader'
+        AND application_name = 'lavic_http_gate_reader' AND datname = current_database()
+        AND client_addr = '127.0.0.1'::inet`, [targetPid]);
+      assert.deepEqual(rows, [{ stopped: true }]);
+    }
+
+    async function assertRecovered(oldPid) {
+      assert.deepEqual(await call('/snapshots', b), [200, [rowB, rowB2]]);
+      const replacement = await readerPid();
+      assert.notEqual(replacement, oldPid);
+      await assertUnscoped(replacement);
+    }
+
     try {
       await t.test('rolls back a failed read on the same backend without disclosing database errors', async () => {
         await admin.query('BEGIN');
@@ -119,6 +154,34 @@ await test('snapshot HTTP against the disposable PostgreSQL cluster', async t =>
         }
         await assertUnscoped();
         assert.deepEqual(await call('/snapshots', b), [200, [rowB, rowB2]]);
+      });
+      await t.test('recovers when PostgreSQL disconnects an idle pooled client', async () => {
+        const idlePid = await readerPid();
+        assert.equal(pool.idleCount, 1);
+        await terminateReader(idlePid);
+        await waitUntil(() => pool.totalCount === 0, 'disconnected idle client was not removed');
+        await assertRecovered(idlePid);
+      });
+      await t.test('fails a disconnected in-flight read without exposing database errors and recovers', async () => {
+        const activePid = await readerPid();
+        await admin.query('BEGIN');
+        try {
+          await admin.query('LOCK TABLE lavic.snapshot IN ACCESS EXCLUSIVE MODE');
+          const interrupted = call('/snapshots', a);
+          // Keep a failed HTTP call handled while the admin session polls for the lock.
+          void interrupted.catch(() => {});
+          await waitUntil(async () => {
+            const { rows } = await admin.query(`SELECT EXISTS (SELECT FROM pg_locks
+              WHERE pid = $1 AND relation = 'lavic.snapshot'::regclass AND NOT granted) AS blocked`, [activePid]);
+            return rows[0].blocked;
+          }, 'reader did not block on the synthetic snapshot table');
+          await terminateReader(activePid);
+          assert.deepEqual(await interrupted, [500, { error: 'internal_error' }]);
+          assert.equal(pool.totalCount, 0);
+        } finally {
+          await admin.query('ROLLBACK');
+        }
+        await assertRecovered(activePid);
       });
       await t.test('revalidates a previously successful session after committed revocation', async () => {
         assert.deepEqual(await call('/snapshots/01', a), [200, rowA]);
