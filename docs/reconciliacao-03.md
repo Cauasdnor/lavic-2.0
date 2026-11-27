@@ -1,0 +1,7 @@
+# LAVIC — prévia de diferenças entre lotes
+
+Depois da Demo 02 (706dfb4), criar um comparador puro para revisar o efeito proposto de um lote sintético frente ao retrato anterior. Primeiro a regra e seus testes, depois a interface. XLSX, ativação, confirmação de cobertura, persistência e dados reais fora deste recorte. Demos 01 e 02 permanecem congeladas.
+
+- Ler `docs/importacao-02.md`, `src/import/csv.ts` e LAVIC-INICIO Parte 4, §§4, 7.4, 8 e ADR-18/19/41. Identidade de título: empresa/fonte/direção/ID/parcela; nunca usar valor e data como identidade. Aceitar apenas entradas explícitas de uma empresa sintética, sem inferir cobertura ou quitação.
+- Escrever fixtures e RED: inalterado, novo, alteração lado a lado, desaparecimento dentro de escopo com “baixado?”, fora de escopo com proveniência original, fonte diferente e ambiguidade. Para conta vazia, compromisso ou outro caso em que o escopo não permita conclusão, não inferir desaparecimento. Título pendente da mesma identidade não pode substituir o anterior nem aparecer como falta; se linha rejeitada não puder ser identificada de forma segura, preservar e suprimir inferência no escopo afetado. Lote bloqueado produz diagnóstico, não proposta. Não recalcular vínculos/conversão nesta fase.
+- Implementar em `src/import/reconcile.ts` com saída serializável e determinística, sem mutar as entradas. Documentar contrato, políticas provisórias e limites. Executar `node --test tests/*.test.mjs` e verificar que a pasta `dist` continua idêntica a 706dfb4. Sem push.
