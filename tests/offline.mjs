@@ -14,6 +14,7 @@ import { verifyActivation } from './offline-activation.mjs';
 import { verifyCoverage } from './offline-coverage.mjs';
 import { verifyProjection } from './offline-projection.mjs';
 import { verifyResidual } from './offline-residual.mjs';
+import { verifyAccess } from "./offline-access.mjs";
 import { verifyHistory } from './offline-history.mjs';
 
 const artifact = resolve(process.argv[2]);
@@ -72,6 +73,8 @@ try {
     await page.screenshot({path:resolve(out, capture)});
     return {capture, sha256:sha(readFileSync(resolve(out,capture)))};
   }
+  const accessChecks = process.argv.includes("--access-audit")
+    ? await verifyAccess({page, cdp, url, heading, inspect}) : undefined;
   const historyChecks = process.argv.includes('--result-history')
     ? await verifyHistory({page, cdp, url, heading, inspect}) : undefined;
   const importChecks = process.argv.includes('--import-preview')
@@ -197,7 +200,7 @@ try {
   assert.deepEqual([...network], []);
   assert.deepEqual(errors, []);
   const report = {source, artifact:artifact.split('/').pop(), sha256:sha(readFileSync(artifact)), chromium:browser.version(),
-    network:[...network], errors, observations, importChecks, reconcileChecks, activationChecks, coverageChecks, projectionChecks, residualChecks, historyChecks, checks: ['30 daily baseline values plus all four option summaries, dates and future payments against the Python oracle at each width',
+    network:[...network], errors, observations, importChecks, reconcileChecks, activationChecks, coverageChecks, projectionChecks, residualChecks, historyChecks, accessChecks, checks: ['30 daily baseline values plus all four option summaries, dates and future payments against the Python oracle at each width',
     'Complete and partial input SHA-256 match native Node', 'Manrope loaded; measured tabular digits at all widths',
     'Trusted Tab/Enter activation and route focus; ArrowRight moves only the comparison table at 320px',
     'Partial, missing terms, bad date, cent mismatch, one-cent edit, three profiles, empty state, reset on reload'],

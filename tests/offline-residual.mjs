@@ -24,7 +24,7 @@ export async function verifyResidual({page, cdp, url, heading, inspect}) {
     await page.goto(url);
     await page.getByRole('button',{name:'Ver demonstração'}).click();
     assert.equal(await route.count(),1,'Demo 07 exposes the separate residual exercise');
-    assert.match(await page.locator('.build').innerText(),/Dados sintéticos • Demo 0[78] • \d{2}\/\d{2}\/\d{4}/);
+    assert.match(await page.locator('.build').innerText(),/Dados sintéticos • Demo 0[7-9] • \d{2}\/\d{2}\/\d{4}/);
     const {residualExercise} = await import('../src/import/residual-exercise.ts');
     await tabTo(route);
     await page.keyboard.press('Enter');

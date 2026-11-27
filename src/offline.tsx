@@ -17,7 +17,9 @@ const classifications = { 'missing-conditions':'Condição não informada', inco
 type Profile = 'manager' | 'finance' | 'consult';
 import { BatchCoverage, type CoverageHistory } from './import/batch-coverage.tsx';
 
-type Screen = 'landing' | 'home' | 'simulation' | 'comparison' | 'csv' | 'batch' | 'activation' | 'coverage' | 'batch-projection' | 'residual' | 'history';
+import {OfflineAccess,canOpenAccess,initialAccess} from './offline-access.tsx';
+
+type Screen = 'landing' | 'home' | 'simulation' | 'comparison' | 'csv' | 'batch' | 'activation' | 'coverage' | 'batch-projection' | 'residual' | 'history' | 'access';
 const complete = project(fixture('complete'));
 const partial = project(fixture('partial'));
 
@@ -98,6 +100,7 @@ function App(){
   const [comparison,setComparison]=useState<Projection|null>(null);
   const [activation,setActivation]=useState<ActivationHistory|null>(null);
   const [coverage,setCoverage]=useState<CoverageHistory|null>(null);
+  const [access,setAccess]=useState(initialAccess);
   const focusHeading = useRef(false);
   const baseline = sample==='complete'?complete:sample==='partial'?partial:null;
   function go(next:Screen) { if (next!==screen){ focusHeading.current=true; setScreen(next); } }
@@ -105,7 +108,7 @@ function App(){
     if (profile==='consult' || sample==='empty') return;
     setComparison(project(readDraft(sample,value))); go('comparison');
   }
-  const title = {landing:'Como repor o estoque sem apertar o caixa?',home:'Início',simulation:'Simulação',comparison:'Comparativo',csv:'Prévia de CSV',batch:'Comparar lotes',activation:'Ativar lote',coverage:'Confirmar cobertura','batch-projection':'Projeção do lote',residual:'Residual não faturado',history:'Resultados anteriores'}[screen];
+  const title = {landing:'Como repor o estoque sem apertar o caixa?',home:'Início',simulation:'Simulação',comparison:'Comparativo',csv:'Prévia de CSV',batch:'Comparar lotes',activation:'Ativar lote',coverage:'Confirmar cobertura','batch-projection':'Projeção do lote',residual:'Residual não faturado',history:'Resultados anteriores',access:'Acessos'}[screen];
   const h1 = <h1 key={screen} tabIndex={-1} ref={node=>{if(node && focusHeading.current){focusHeading.current=false;node.focus();}}}>{title}</h1>;
   const cash = complete.scenarios.cash;
   if (screen==='landing') return <main className="layout" id="main" tabIndex={-1}><section className="hero"><svg viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true"><path d="M0 249C260 249 386 179 583 179S856 144 1000 28" fill="none" stroke="#0055ff" strokeWidth="3" vectorEffect="non-scaling-stroke"/></svg>
@@ -114,8 +117,9 @@ function App(){
   </section></main>;
   const canSimulate = baseline && profile!=='consult';
   const canPreview = profile!=='consult';
+  const canAccess = canOpenAccess(access,profile);
   return <main className="layout" id="main" tabIndex={-1}>
-    <div className="toolbar"><nav aria-label="Demonstração"><button aria-current={screen==='home'?'page':undefined} onClick={()=>go('home')}>Início</button>{canSimulate && <button aria-current={screen==='simulation'?'page':undefined} onClick={()=>go('simulation')}>Simulação</button>}{canSimulate && comparison && <button aria-current={screen==='comparison'?'page':undefined} onClick={()=>go('comparison')}>Comparativo</button>}{canPreview && <><button aria-current={screen==='csv'?'page':undefined} onClick={()=>go('csv')}>Prévia de CSV</button><button aria-current={screen==='batch'?'page':undefined} onClick={()=>go('batch')}>Comparar lotes</button><button aria-current={screen==='activation'?'page':undefined} onClick={()=>go('activation')}>Ativar lote</button><button aria-current={screen==='coverage'?'page':undefined} onClick={()=>go('coverage')}>Confirmar cobertura</button><button aria-current={screen==='batch-projection'?'page':undefined} onClick={()=>go('batch-projection')}>Projeção do lote</button><button aria-current={screen==='residual'?'page':undefined} onClick={()=>go('residual')}>Residual não faturado</button><button aria-current={screen==='history'?'page':undefined} onClick={()=>go('history')}>Resultados anteriores</button></>}</nav>
+    <div className="toolbar"><nav aria-label="Demonstração"><button aria-current={screen==='home'?'page':undefined} onClick={()=>go('home')}>Início</button>{canSimulate && <button aria-current={screen==='simulation'?'page':undefined} onClick={()=>go('simulation')}>Simulação</button>}{canSimulate && comparison && <button aria-current={screen==='comparison'?'page':undefined} onClick={()=>go('comparison')}>Comparativo</button>}{canPreview && <><button aria-current={screen==='csv'?'page':undefined} onClick={()=>go('csv')}>Prévia de CSV</button><button aria-current={screen==='batch'?'page':undefined} onClick={()=>go('batch')}>Comparar lotes</button><button aria-current={screen==='activation'?'page':undefined} onClick={()=>go('activation')}>Ativar lote</button><button aria-current={screen==='coverage'?'page':undefined} onClick={()=>go('coverage')}>Confirmar cobertura</button><button aria-current={screen==='batch-projection'?'page':undefined} onClick={()=>go('batch-projection')}>Projeção do lote</button><button aria-current={screen==='residual'?'page':undefined} onClick={()=>go('residual')}>Residual não faturado</button><button aria-current={screen==='history'?'page':undefined} onClick={()=>go('history')}>Resultados anteriores</button></>}{canAccess && <button aria-current={screen==='access'?'page':undefined} onClick={()=>go('access')}>Acessos</button>}</nav>
       <div className="selectors"><label>Perfil de demonstração<select value={profile} onChange={e=>{setProfile(e.target.value as Profile);setDraft(initialDraft());setComparison(null);go('home');}}><option value="manager">Gestor</option><option value="finance">Financeiro</option><option value="consult">Consulta</option></select></label>
       <label>Cobertura sintética<select value={sample} onChange={e=>{setSample(e.target.value as Sample);setComparison(null);go('home');}}><option value="complete">Completa</option><option value="partial">Parcial</option><option value="empty">Sem dados</option></select></label></div>
     </div>{h1}
@@ -131,6 +135,7 @@ function App(){
     {screen==='batch-projection' && canPreview && <BatchProjection/>}
     {screen==='residual' && canPreview && <BatchResidual/>}
     {screen==='history' && canPreview && <BatchHistory/>}
+    {screen==='access' && canAccess && <OfflineAccess state={access} onChange={setAccess}/>}
     <p className="footer-note">Perfis e dados sintéticos, sem autenticação real, sessão persistente, regras de acesso do banco, importação real ou contratação. As alterações somem ao recarregar.</p>
   </main>;
 }

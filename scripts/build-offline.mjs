@@ -6,12 +6,12 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
-const [pin, destination = pin === '--preview' ? '.proof/lavic-demo-08-preview.html' : 'dist/lavic-demo-08.html'] = process.argv.slice(2);
+const [pin, destination = pin === '--preview' ? '.proof/lavic-demo-09-preview.html' : 'dist/lavic-demo-09.html'] = process.argv.slice(2);
 const git = (...args) => execFileSync('git', args);
-const version = '08';
+const version = '09';
 const preview = pin === '--preview';
-if (/^lavic-demo-0[1-7]\.html$/i.test(basename(destination))) {
-  throw new Error('Demos 01 a 07 estão congeladas; use o gerador do respectivo commit de fonte.');
+if (/^lavic-demo-0[1-8]\.html$/i.test(basename(destination))) {
+  throw new Error('Demos 01 a 08 estão congeladas; use o gerador do respectivo commit de fonte.');
 }
 if (!preview && (!/^[0-9a-f]{40}$/.test(pin ?? '') || git('rev-parse', '--verify', `${pin}^{commit}`).toString().trim() !== pin)) {
   throw new Error('Informe o SHA completo do commit de fonte.');
@@ -26,10 +26,11 @@ const fixtureDefines = {
   __ACTIVATION_INCOMING__: 'tests/fixtures/activation-incoming.csv',
   __PROJECTION_REVIEW__: 'tests/fixtures/projection-review.csv',
 };
+const accessFixture = 'tests/fixtures/access-policy.json';
 const residualFixture = 'tests/fixtures/projection-residual.json';
 const fixtures = Object.values(fixtureDefines);
 const binary = new Set(['assets/Manrope.ttf', ...fixtures]);
-const inputs = ['scripts/build-offline.mjs','package.json','package-lock.json','src/engine.ts','src/demo.ts','src/money.ts','src/sha256-browser.ts','src/offline.tsx','src/offline.css','src/import/preview.tsx','src/import/csv.ts','src/import/reconcile.ts','src/import/batch-comparison.tsx','src/import/activate.ts','src/import/batch-activation.tsx','src/import/coverage.ts','src/import/batch-coverage.tsx','src/import/project.ts','src/import/residual.ts','src/import/residual-exercise.ts','src/import/batch-residual.tsx','src/import/result-archive.ts','src/import/batch-history.tsx',residualFixture,'src/import/projection-exercise.ts','src/import/batch-projection.tsx','assets/lavic-mark.svg','assets/Manrope.ttf','assets/Manrope-OFL.txt', ...fixtures];
+const inputs = ['scripts/build-offline.mjs','package.json','package-lock.json','src/engine.ts','src/demo.ts','src/money.ts','src/sha256-browser.ts','src/offline.tsx','src/offline-access.tsx','src/access-policy.ts',accessFixture,'src/offline.css','src/import/preview.tsx','src/import/csv.ts','src/import/reconcile.ts','src/import/batch-comparison.tsx','src/import/activate.ts','src/import/batch-activation.tsx','src/import/coverage.ts','src/import/batch-coverage.tsx','src/import/project.ts','src/import/residual.ts','src/import/residual-exercise.ts','src/import/batch-residual.tsx','src/import/result-archive.ts','src/import/batch-history.tsx',residualFixture,'src/import/projection-exercise.ts','src/import/batch-projection.tsx','assets/lavic-mark.svg','assets/Manrope.ttf','assets/Manrope-OFL.txt', ...fixtures];
 const bytes = file => readFileSync(file);
 const text = file => bytes(file).toString('utf8').replace(/\r\n/g,'\n');
 if (!preview) for (const file of inputs) {
@@ -41,10 +42,11 @@ const loadSource = /[/\\]src[/\\].*\.tsx?$/;
 // Embed only exercise inputs; the independent expected balances stay in the tests.
 const {dates, cases, ...residual} = JSON.parse(text(residualFixture));
 residual.cases = Object.fromEntries(Object.entries(cases).map(([key,{segments,...input}])=>[key,input]));
+const {memberships,grant:{command}} = JSON.parse(text(accessFixture));
 const result = await build({ absWorkingDir:process.cwd(), entryPoints:['src/offline.tsx'], bundle:true, minify:true, write:false,
   format:'iife', platform:'browser', target:'es2022', legalComments:'inline',
   alias:{'node:crypto':resolve('src/sha256-browser.ts')},
-  define:{__RESIDUAL_FIXTURE__:JSON.stringify(residual),'process.env.NODE_ENV':'"production"', ...Object.fromEntries(Object.entries(fixtureDefines)
+  define:{__ACCESS_FIXTURE__:JSON.stringify({memberships,grant:command}),__RESIDUAL_FIXTURE__:JSON.stringify(residual),'process.env.NODE_ENV':'"production"', ...Object.fromEntries(Object.entries(fixtureDefines)
     .map(([key,file]) => [key, JSON.stringify(bytes(file).toString('base64'))]))},
   plugins:[{name:'normalize-source',setup(b) { b.onLoad({filter:loadSource}, ({path}) => ({contents:text(path),loader:path.endsWith('.tsx')?'tsx':'ts'})); }}],
 });
@@ -68,7 +70,7 @@ ${text('src/offline.css')}</style>
 </head>
 <body>
 <a class="skip" href="#main">Pular para o conteúdo</a>
-<header class="masthead"><div class="brand">${mark}<span>LAVIC</span></div><div class="build"><span>Dados sintéticos • Demo ${version} • ${date}</span><details><summary>Versão e mudanças</summary><p>Resultados anteriores: filtre dois registros sintéticos do mesmo retrato e reexecute cada um com seus próprios insumos. Uma cobertura parcial continua preliminar. Início e os exercícios anteriores permanecem independentes.</p><p>Fonte: <code>${source}</code></p><p>Sem envio de arquivos, ativação real, login real, sessão persistente, banco ou IA. Recarregar descarta alterações.</p></details></div></header>
+<header class="masthead"><div class="brand">${mark}<span>LAVIC</span></div><div class="build"><span>Dados sintéticos • Demo ${version} • ${date}</span><details><summary>Versão e mudanças</summary><p>Acessos: no perfil Gestor, revise e confirme alterações de vínculos fictícios e consulte a trilha por empresa. Início e os exercícios anteriores permanecem independentes.</p><p>Fonte: <code>${source}</code></p><p>Sem envio de arquivos, ativação real, login real, sessão persistente, banco ou IA. Recarregar descarta alterações.</p></details></div></header>
 <div id="root"></div><noscript>Ative o JavaScript para usar a demonstração local.</noscript>
 <template id="manrope-license">${text('assets/Manrope-OFL.txt').replaceAll('&','&amp;').replaceAll('<','&lt;')}</template>
 <script>${script}</script>
