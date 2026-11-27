@@ -18,7 +18,7 @@ SELECT snapshot_id, label FROM lavic.snapshot ORDER BY snapshot_id;
 COMMIT;
 ```
 
-**Essas chaves são afirmações do servidor confiável, não autenticação.** Um cliente com acesso SQL direto ao login de serviço pode definir as chaves. Não entregar esse login a usuários, não aceitar SQL arbitrário e não expor o banco. A RLS não protege contra comprometimento desse servidor/login nem substitui autenticação, autorização de sessão ou revisão de deploy. Não há API, autenticação, provisionamento de usuários, caminho de escrita, worker ou dados reais neste recorte.
+**Essas chaves são afirmações do servidor confiável, não autenticação.** Um cliente com acesso SQL direto ao login de serviço pode definir as chaves. Não entregar esse login a usuários, não aceitar SQL arbitrário e não expor o banco. A RLS não protege contra comprometimento desse servidor/login nem substitui autenticação, autorização de sessão ou revisão de deploy. A migração não inclui API, autenticação, provisionamento de usuários, caminho de escrita, worker ou dados reais. A [integração HTTP local](postgres-read-http.md) exercita essa migração sem alterá-la.
 
 ## Gate local obrigatório
 

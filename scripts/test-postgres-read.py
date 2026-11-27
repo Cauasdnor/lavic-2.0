@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Real PostgreSQL acceptance gate. Never uses a pre-existing cluster."""
+import argparse
 import os
 from pathlib import Path
 import secrets
@@ -42,9 +43,12 @@ def read_check(label, company=None, actor=None, version=None, expected=''):
     """)
 
 
-def main():
+def main(http=False):
     binaries = required_directory('LAVIC_PG_BIN')
     scratch = required_directory('LAVIC_SCRATCH')
+    node = shutil.which('node') if http else None
+    if http and not node:
+        raise SystemExit('Node.js is required for --http (no tests run)')
     env = {key: os.environ[key] for key in ('LD_LIBRARY_PATH',) if key in os.environ}
     env.update(PATH=os.defpath, LC_ALL='C', PGCLIENTENCODING='UTF8')
 
@@ -113,6 +117,12 @@ SELECT (inet_server_addr() = '127.0.0.1'::inet AND inet_server_port() = :port
              + read_check('missing actor', 'a', version='2') + 'ROLLBACK;\n'
              + read_check('missing company', actor='alice', version='2') + 'ROLLBACK;\n'
              + read_check('malformed version', 'a', 'alice', 'bad') + 'ROLLBACK;\n')
+        if node:
+            subprocess.run([str(Path(node).resolve()), '--test', 'tests/postgres/read-http.mjs'],
+                           env=dict(env, LAVIC_GATE_PORT=str(port),
+                                    LAVIC_GATE_READER_PASSWORD=reader_password,
+                                    LAVIC_GATE_BOOTSTRAP_PASSWORD=bootstrap_password),
+                           cwd=ROOT, check=True, timeout=60)
     finally:
         if pidfile.exists():
             run('pg_ctl', '-D', str(data), '-m', 'fast', '-w', 'stop', stdout=subprocess.DEVNULL)
@@ -121,4 +131,6 @@ SELECT (inet_server_addr() = '127.0.0.1'::inet AND inet_server_port() = :port
 
 
 if __name__ == '__main__':
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--http', action='store_true', help='also run the real HTTP integration gate')
+    main(parser.parse_args().http)

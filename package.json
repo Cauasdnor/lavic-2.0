@@ -12,6 +12,7 @@
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
     "axe-core": "4.11.1",
+    "pg": "8.23.1",
     "playwright-core": "1.58.2",
     "typescript": "5.9.3"
   }
