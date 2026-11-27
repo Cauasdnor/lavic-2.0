@@ -10,3 +10,10 @@
 - Fonte: `512d846212761b7606c713b49ef0d116c46e9889`. SHA-256 do HTML: `b16e34b5dcad6135703455dc0f5fb67904c5681eb0d09aff1e266fa45d60a852`.
 - [Relatório Chromium/axe](lavic-demo-02-evidence/browser.json) e [verificação da entrega](lavic-demo-02-evidence/verificacao.md). Capturas: [lote válido](lavic-demo-02-evidence/csv-valido-1440.png), [lote bloqueado](lavic-demo-02-evidence/csv-bloqueado-1440.png) e [tabela rolada por teclado a 320 px](lavic-demo-02-evidence/csv-bloqueado-scroll-direita-320.png).
 - A Demo 01 e seu relatório permanecem congelados e inalterados.
+
+## Demo 03 — 27/11/2026
+
+- [HTML offline](lavic-demo-03.html): **Comparar lotes** mostra posições anteriores e propostas lado a lado, com origem, filtro de diferenças e diagnóstico de lote bloqueado sem proposta. Só exemplos sintéticos; não confirma baixa nem altera o caixa.
+- Fonte: `3ed703acffe38c0c956fa76ff0a8d0a096b6d5b2`. SHA-256 do HTML: `e8e4f3dd5b94aa5cf64677b7588d7fefefe600628ed813fe6a2c11a9c6e75fe1`.
+- [Relatório Chromium/axe](lavic-demo-03-evidence/browser.json), [verificação da entrega](lavic-demo-03-evidence/verificacao.md) e capturas: [revisão](lavic-demo-03-evidence/lotes-revisao-1440.png), [bloqueio](lavic-demo-03-evidence/lotes-bloqueado-1440.png) e [rolagem por teclado](lavic-demo-03-evidence/lotes-rolagem-320.png).
+- Demos 01 e 02 e suas evidências permanecem inalteradas.
