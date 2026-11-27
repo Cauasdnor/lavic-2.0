@@ -5,13 +5,14 @@ import { project, type Projection } from './engine.ts';
 import { money, words } from './money.ts';
 import { CsvPreview } from './import/preview.tsx';
 import { BatchComparison } from './import/batch-comparison.tsx';
+import { BatchActivation, type ActivationHistory } from './import/batch-activation.tsx';
 
 const civil = (iso: string) => iso.split('-').reverse().join('/');
 const labels = { none:'Não comprar', cash:'À vista', term:'A prazo', staged:'Em etapas' } as const;
 const offers = ['cash','term','staged'] as const;
 const classifications = { 'missing-conditions':'Condição não informada', inconclusive:'Inconclusivo', 'negative-balance':'Saldo negativo', 'below-reserve':'Abaixo da reserva', 'at-reserve':'Na reserva', 'above-reserve':'Acima da reserva' };
 type Profile = 'manager' | 'finance' | 'consult';
-type Screen = 'landing' | 'home' | 'simulation' | 'comparison' | 'csv' | 'batch';
+type Screen = 'landing' | 'home' | 'simulation' | 'comparison' | 'csv' | 'batch' | 'activation';
 const complete = project(fixture('complete'));
 const partial = project(fixture('partial'));
 
@@ -90,6 +91,7 @@ function App(){
   const [profile,setProfile]=useState<Profile>('manager');
   const [draft,setDraft]=useState(initialDraft);
   const [comparison,setComparison]=useState<Projection|null>(null);
+  const [activation,setActivation]=useState<ActivationHistory|null>(null);
   const focusHeading = useRef(false);
   const baseline = sample==='complete'?complete:sample==='partial'?partial:null;
   function go(next:Screen) { if (next!==screen){ focusHeading.current=true; setScreen(next); } }
@@ -97,7 +99,7 @@ function App(){
     if (profile==='consult' || sample==='empty') return;
     setComparison(project(readDraft(sample,value))); go('comparison');
   }
-  const title = {landing:'Como repor o estoque sem apertar o caixa?',home:'Início',simulation:'Simulação',comparison:'Comparativo',csv:'Prévia de CSV',batch:'Comparar lotes'}[screen];
+  const title = {landing:'Como repor o estoque sem apertar o caixa?',home:'Início',simulation:'Simulação',comparison:'Comparativo',csv:'Prévia de CSV',batch:'Comparar lotes',activation:'Ativar lote'}[screen];
   const h1 = <h1 key={screen} tabIndex={-1} ref={node=>{if(node && focusHeading.current){focusHeading.current=false;node.focus();}}}>{title}</h1>;
   const cash = complete.scenarios.cash;
   if (screen==='landing') return <main className="layout" id="main" tabIndex={-1}><section className="hero"><svg viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true"><path d="M0 249C260 249 386 179 583 179S856 144 1000 28" fill="none" stroke="#0055ff" strokeWidth="3" vectorEffect="non-scaling-stroke"/></svg>
@@ -107,7 +109,7 @@ function App(){
   const canSimulate = baseline && profile!=='consult';
   const canPreview = profile!=='consult';
   return <main className="layout" id="main" tabIndex={-1}>
-    <div className="toolbar"><nav aria-label="Demonstração"><button aria-current={screen==='home'?'page':undefined} onClick={()=>go('home')}>Início</button>{canSimulate && <button aria-current={screen==='simulation'?'page':undefined} onClick={()=>go('simulation')}>Simulação</button>}{canSimulate && comparison && <button aria-current={screen==='comparison'?'page':undefined} onClick={()=>go('comparison')}>Comparativo</button>}{canPreview && <><button aria-current={screen==='csv'?'page':undefined} onClick={()=>go('csv')}>Prévia de CSV</button><button aria-current={screen==='batch'?'page':undefined} onClick={()=>go('batch')}>Comparar lotes</button></>}</nav>
+    <div className="toolbar"><nav aria-label="Demonstração"><button aria-current={screen==='home'?'page':undefined} onClick={()=>go('home')}>Início</button>{canSimulate && <button aria-current={screen==='simulation'?'page':undefined} onClick={()=>go('simulation')}>Simulação</button>}{canSimulate && comparison && <button aria-current={screen==='comparison'?'page':undefined} onClick={()=>go('comparison')}>Comparativo</button>}{canPreview && <><button aria-current={screen==='csv'?'page':undefined} onClick={()=>go('csv')}>Prévia de CSV</button><button aria-current={screen==='batch'?'page':undefined} onClick={()=>go('batch')}>Comparar lotes</button><button aria-current={screen==='activation'?'page':undefined} onClick={()=>go('activation')}>Ativar lote</button></>}</nav>
       <div className="selectors"><label>Perfil de demonstração<select value={profile} onChange={e=>{setProfile(e.target.value as Profile);setDraft(initialDraft());setComparison(null);go('home');}}><option value="manager">Gestor</option><option value="finance">Financeiro</option><option value="consult">Consulta</option></select></label>
       <label>Cobertura sintética<select value={sample} onChange={e=>{setSample(e.target.value as Sample);setComparison(null);go('home');}}><option value="complete">Completa</option><option value="partial">Parcial</option><option value="empty">Sem dados</option></select></label></div>
     </div>{h1}
@@ -116,6 +118,7 @@ function App(){
     {screen==='comparison' && canSimulate && comparison && <Compare result={comparison}/>}
     {screen==='csv' && canPreview && <CsvPreview/>}
     {screen==='batch' && canPreview && <BatchComparison/>}
+    {screen==='activation' && canPreview && <BatchActivation history={activation} onActivate={setActivation}/>}
     <p className="footer-note">Perfis e dados sintéticos, sem autenticação real, sessão persistente, regras de acesso do banco, importação real ou contratação. As alterações somem ao recarregar.</p>
   </main>;
 }

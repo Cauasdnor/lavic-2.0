@@ -26,3 +26,6 @@ form{display:grid;gap:1rem}.principal{max-width:24rem}.offers{display:grid;grid-
 .batch-table th small{display:block;color:var(--ice);font-weight:600;margin-top:.25rem}.batch-table th,.batch-table td{overflow-wrap:anywhere}
 .batch-table td>p{margin:.4rem 0 0}.batch-position>p{font-size:.875rem;margin:0 0 .5rem}.batch-position+.batch-position{border-top:1px solid var(--line);margin-top:.75rem;padding-top:.75rem}
 .batch-position dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem .75rem;font-size:.9rem}.batch-position ul{margin:0;padding-inline-start:1rem}.batch-diagnostics{min-width:31rem}.batch-review .csv-verdict ul{margin-bottom:0}
+
+.activation .form-actions,.activation-snapshot table{margin-top:1rem}
+.activation-snapshot td:last-child{overflow-wrap:anywhere}

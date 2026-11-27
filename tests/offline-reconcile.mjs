@@ -99,7 +99,7 @@ export async function verifyReconcile({ page, cdp, url, heading, inspect, captur
     assert.doesNotMatch(await page.locator('main').innerText(), /MARCADOR-REJEITADO|R\$|Posição anterior|Posição proposta/);
     assert.deepEqual(await diagnostics.locator('tbody tr').evaluateAll(all=>all.map(row=>[...row.cells].slice(0,3).map(cell=>cell.innerText))),[['1','LOTE','Aceito'],['2','CONTA','Aceito'],['3','TITULO','Pendente'],['4','TITULO','Rejeitado'],['5','—','Rejeitado']]);
     assert.equal(await page.locator('input[type=file],a[download]').count(),0);
-    assert.equal(await page.getByRole('button',{name:/ativar|aplicar|confirmar|salvar|importar/i}).count(),0);
+    assert.equal(await page.locator('.batch-review').getByRole('button',{name:/ativar|aplicar|confirmar|salvar|importar/i}).count(),0);
     await inspect('lotes-bloqueado',width,true);
     await page.keyboard.press('Home');
     assert.equal(await rows.count(),13);

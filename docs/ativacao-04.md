@@ -14,3 +14,19 @@ Base: Demo 03 (`89d2b3c`), que permanece congelada. Objetivo: modelar a ativaç�
 - Em caso de sucesso, o resultado `activated` contém um novo `snapshot`, com versão determinística própria, `previousVersion`, `coverageVersion: null` e `coverageStatus: 'unconfirmed'`. Apenas `novo` e `alterado` recebem valores e origem do lote; posições inalteradas e preservadas mantêm valores e origem anteriores. Ausência de saldo ou compromisso não remove a posição. As entradas não são alteradas nem compartilham posições mutáveis com o resultado.
 
 Verificação local: `node --test tests/*.test.mjs` e `git diff --exit-code 89d2b3c -- dist`. O plano mestre (Parte 4 e ADR-41) não está neste checkout; as regras provisórias seguem o escopo acima e o contrato de reconciliação da Demo 03. Validar os limites contra o plano mestre antes de ampliar para interface ou persistência.
+
+## Exercício offline — Demo 04
+
+A interface segue a separação descrita no plano mestre (§§7.4, 7.5 e 8.4): ativar gera uma nova versão, preserva a anterior e não confirma cobertura. Neste exercício, as versões são identificadores sintéticos determinísticos, não versões sequenciais de um banco. Não se implementam as demais etapas do pipeline.
+
+No [índice das demonstrações](../dist/README.md), abra a Demo 04, escolha **Ver demonstração → Ativar lote** no perfil Gestor ou Financeiro e selecione o lote apto. **Revisar lote** exibe saldos anteriores e propostos; só **Confirmar ativação sintética** aplica a versão. **Cancelar revisão**, trocar o exemplo ou sair da tela descarta a revisão. O lote bloqueado oferece apenas diagnóstico, inclusive depois de ativar o outro exemplo. A conta A muda, C é adicionada, B permanece fora do escopo e D é mantida apesar de ausente no lote. Cada posição carrega sua origem; o retrato anterior continua legível. O exercício permite uma ativação por carregamento e a descarta ao recarregar. Consulta não oferece essa rota; o seletor não é autenticação nem autorização real.
+
+Somente os CSVs exatos incorporados ao HTML chegam ao exercício. Não há upload, confirmação de cobertura, atualização do caixa, vínculo, baixa, rede, persistência ou dados reais. A cobertura escolhida para o caixa é independente do retrato do exercício.
+
+Reproduza em outro checkout do SHA completo de fonte publicado no índice, usando as dependências travadas:
+
+```sh
+node --test tests/*.test.mjs
+node scripts/build-offline.mjs <SHA-completo-da-fonte> /caminho/novo/lavic-demo-04.html
+node tests/offline.mjs /caminho/novo/lavic-demo-04.html /caminho/evidencia --import-preview --batch-comparison --batch-activation
+```

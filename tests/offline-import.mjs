@@ -32,7 +32,7 @@ export async function verifyImport({page, cdp, url, source, heading, inspect, ca
     await tabTo(changes);
     await page.keyboard.press('Enter');
     assert.equal(await text(page.locator('.build code')), source);
-    assert.match(await text(page.locator('.build')), /Dados sintéticos • Demo 0[23] • \d{2}\/\d{2}\/\d{4}/);
+    assert.match(await text(page.locator('.build')), /Dados sintéticos • Demo 0[234] • \d{2}\/\d{2}\/\d{4}/);
     await page.keyboard.press('Enter');
     assert.equal(await page.locator('.build details').getAttribute('open'), null);
     await tabTo(route);
@@ -70,7 +70,7 @@ export async function verifyImport({page, cdp, url, source, heading, inspect, ca
       ['5','—','Rejeitado','Tipo de registro desconhecido'],
     ]);
     assert.doesNotMatch(await text(page.locator('main')), /MARCADOR-REJEITADO/);
-    assert.equal(await page.getByRole('button',{name:/ativar|aplicar|confirmar|salvar|importar/i}).count(),0);
+    assert.equal(await page.locator('.csv-preview').getByRole('button',{name:/ativar|aplicar|confirmar|salvar|importar/i}).count(),0);
     await inspect('csv-bloqueado', width, true);
     const ax = (await cdp.send('Accessibility.getFullAXTree')).nodes.filter(n=>!n.ignored);
     for (const [role,name] of [['combobox','Exemplo sintético'],['combobox','Estado da linha'],['region','Inventário de linhas'],['table','Registros do CSV por linha de origem'],['columnheader','Motivo'],['status','']]) {

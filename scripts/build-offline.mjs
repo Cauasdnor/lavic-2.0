@@ -6,12 +6,12 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
-const [pin, destination = pin === '--preview' ? '.proof/lavic-demo-03-preview.html' : 'dist/lavic-demo-03.html'] = process.argv.slice(2);
+const [pin, destination = pin === '--preview' ? '.proof/lavic-demo-04-preview.html' : 'dist/lavic-demo-04.html'] = process.argv.slice(2);
 const git = (...args) => execFileSync('git', args);
-const version = '03';
+const version = '04';
 const preview = pin === '--preview';
-if (/^lavic-demo-0[12]\.html$/i.test(basename(destination))) {
-  throw new Error('Demos 01 e 02 estão congeladas; use o gerador do respectivo commit de fonte.');
+if (/^lavic-demo-0[1-3]\.html$/i.test(basename(destination))) {
+  throw new Error('Demos 01 a 03 estão congeladas; use o gerador do respectivo commit de fonte.');
 }
 if (!preview && (!/^[0-9a-f]{40}$/.test(pin ?? '') || git('rev-parse', '--verify', `${pin}^{commit}`).toString().trim() !== pin)) {
   throw new Error('Informe o SHA completo do commit de fonte.');
@@ -22,10 +22,12 @@ const fixtureDefines = {
   __BATCH_BEFORE__: 'tests/fixtures/reconcile-before.csv',
   __BATCH_INCOMING__: 'tests/fixtures/reconcile-incoming.csv',
   __BATCH_OTHER__: 'tests/fixtures/reconcile-other-source.csv',
+  __ACTIVATION_BEFORE__: 'tests/fixtures/activation-before.csv',
+  __ACTIVATION_INCOMING__: 'tests/fixtures/activation-incoming.csv',
 };
 const fixtures = Object.values(fixtureDefines);
 const binary = new Set(['assets/Manrope.ttf', ...fixtures]);
-const inputs = ['scripts/build-offline.mjs','package.json','package-lock.json','src/engine.ts','src/demo.ts','src/money.ts','src/sha256-browser.ts','src/offline.tsx','src/offline.css','src/import/preview.tsx','src/import/csv.ts','src/import/reconcile.ts','src/import/batch-comparison.tsx','assets/lavic-mark.svg','assets/Manrope.ttf','assets/Manrope-OFL.txt', ...fixtures];
+const inputs = ['scripts/build-offline.mjs','package.json','package-lock.json','src/engine.ts','src/demo.ts','src/money.ts','src/sha256-browser.ts','src/offline.tsx','src/offline.css','src/import/preview.tsx','src/import/csv.ts','src/import/reconcile.ts','src/import/batch-comparison.tsx','src/import/activate.ts','src/import/batch-activation.tsx','assets/lavic-mark.svg','assets/Manrope.ttf','assets/Manrope-OFL.txt', ...fixtures];
 const bytes = file => readFileSync(file);
 const text = file => bytes(file).toString('utf8').replace(/\r\n/g,'\n');
 if (!preview) for (const file of inputs) {
@@ -61,7 +63,7 @@ ${text('src/offline.css')}</style>
 </head>
 <body>
 <a class="skip" href="#main">Pular para o conteúdo</a>
-<header class="masthead"><div class="brand">${mark}<span>LAVIC</span></div><div class="build"><span>Dados sintéticos • Demo ${version} • ${date}</span><details><summary>Versão e mudanças</summary><p>Comparação sintética de lotes: posição anterior, proposta para revisão e diagnóstico sem proposta se o lote estiver bloqueado.</p><p>Fonte: <code>${source}</code></p><p>Sem envio de arquivos, ativação de lote, login real, sessão persistente, banco ou IA. Recarregar descarta alterações.</p></details></div></header>
+<header class="masthead"><div class="brand">${mark}<span>LAVIC</span></div><div class="build"><span>Dados sintéticos • Demo ${version} • ${date}</span><details><summary>Versão e mudanças</summary><p>Ativação sintética após revisão explícita: novo retrato em memória, anterior preservado e cobertura não confirmada. A projeção continua separada.</p><p>Fonte: <code>${source}</code></p><p>Sem envio de arquivos, ativação real, login real, sessão persistente, banco ou IA. Recarregar descarta alterações.</p></details></div></header>
 <div id="root"></div><noscript>Ative o JavaScript para usar a demonstração local.</noscript>
 <template id="manrope-license">${text('assets/Manrope-OFL.txt').replaceAll('&','&amp;').replaceAll('<','&lt;')}</template>
 <script>${script}</script>
