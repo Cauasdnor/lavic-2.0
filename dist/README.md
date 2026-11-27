@@ -52,3 +52,10 @@
 - Fonte: `62d63e5977905bb2b60e1b1512d4878ef9f72e3c`. SHA-256 do HTML: `95c0585a8c774c351a15e09aae093e139132f424eb9932f0ae86a09403920c79`.
 - [Como testar](../docs/demo-08.md), [relatório Chromium/axe](lavic-demo-08-evidence/browser.json), [verificação](lavic-demo-08-evidence/verificacao.md) e capturas: [lista](lavic-demo-08-evidence/historico-lista-1440.png), [leitura preliminar](lavic-demo-08-evidence/historico-preliminar-768.png) e [registro reexecutado](lavic-demo-08-evidence/historico-reexecutado-320.png).
 - Demos 01 a 07 e todas as suas evidências permanecem inalteradas.
+
+## Demo 09 — 27/11/2026
+
+- [HTML offline](lavic-demo-09.html): **Acessos**, no perfil sintético **Gestor**, demonstra revisão, concessão, revogação e restauração explícita de vínculos fictícios. A trilha registra apenas mudanças concluídas na empresa selecionada. As alterações não afetam o caixa e desaparecem ao recarregar.
+- Fonte: `015b7d415dbc6273b045e777cfe862a84cbdc615`. SHA-256 do HTML: `6e27d92dcb9b6eaab90840b39b388a98532802c9be7b27c6b58b89408a84e30b`.
+- [Como testar](../docs/demo-09.md), [relatório Chromium/axe](lavic-demo-09-evidence/browser.json), [verificação](lavic-demo-09-evidence/verificacao.md) e capturas: [revisão](lavic-demo-09-evidence/acessos-revisao-320.png), [auditoria](lavic-demo-09-evidence/acessos-auditoria-1440.png) e [recusa](lavic-demo-09-evidence/acessos-recusado-768.png).
+- Demos 01 a 08 e todas as suas evidências permanecem inalteradas.
