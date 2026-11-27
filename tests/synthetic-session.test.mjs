@@ -41,6 +41,39 @@ test('expires at the deadline without extending the lifetime on reads', () => {
   assert.equal(store.resolveSession(request(token)), undefined);
 });
 
+const invalidClockReadings = [NaN, Infinity, -Infinity, '10', null, undefined, 10n, new Number(10)];
+
+test('rejects issuance when the clock does not return a finite number', () => {
+  let time = 10;
+  const store = sessions.createSyntheticSessionStore({ now: () => time, ttlMs: 5 });
+  const existing = store.issue(scope);
+  for (const reading of invalidClockReadings) {
+    time = reading;
+    assert.throws(() => store.issue(scope), RangeError);
+  }
+  time = 10;
+  assert.deepEqual(store.resolveSession(request(existing)), scope);
+});
+
+test('rejects issuance when the deadline cannot advance beyond the clock reading', () => {
+  const store = sessions.createSyntheticSessionStore({ now: () => Number.MAX_VALUE, ttlMs: 5 });
+  assert.throws(() => store.issue(scope), RangeError);
+});
+
+test('does not resolve a session when the clock does not return a finite number', () => {
+  let time = 10;
+  const store = sessions.createSyntheticSessionStore({ now: () => time, ttlMs: 5 });
+  const token = store.issue(scope);
+  for (const reading of invalidClockReadings) {
+    time = reading;
+    assert.equal(store.resolveSession(request(token)), undefined);
+    time = 14;
+    assert.deepEqual(store.resolveSession(request(token)), scope);
+  }
+  time = 15;
+  assert.equal(store.resolveSession(request(token)), undefined);
+});
+
 test('explicit logout invalidates only the chosen session', () => {
   const store = sessions.createSyntheticSessionStore();
   const token = store.issue(scope);

@@ -47,6 +47,8 @@ async function waitUntil(check, failure) {
 await test('snapshot HTTP against the disposable PostgreSQL cluster', async t => {
   const pool = new pg.Pool({ ...db, user: 'gate_reader', password: readerPassword, max: 1, statement_timeout: 3000,
     application_name: 'lavic_http_gate_reader' });
+  let checkouts = 0;
+  pool.on('acquire', () => { checkouts += 1; });
   const readerPid = async () => (await pool.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;
   const pid = await readerPid();
   const server = createServer(createSnapshotHandler({
@@ -73,6 +75,11 @@ await test('snapshot HTTP against the disposable PostgreSQL cluster', async t =>
     req.on('error', reject);
     req.end(body);
   });
+  async function assertUnauthenticated(...args) {
+    const before = checkouts;
+    assert.deepEqual(await call(...args), [401, { error: 'unauthenticated' }]);
+    assert.equal(checkouts, before, 'unauthenticated requests must not check out a database client');
+  }
   async function assertUnscoped(expectedPid = pid) {
     const { rows } = await pool.query(`SELECT pg_backend_pid() AS pid,
       (SELECT count(*)::int FROM lavic.snapshot) AS count,
@@ -102,9 +109,8 @@ await test('snapshot HTTP against the disposable PostgreSQL cluster', async t =>
       const fields = { 'x-company-id': 'b', 'x-actor-id': 'bob', 'x-membership-version': '2',
         'Content-Type': 'application/json' };
       const body = JSON.stringify({ companyId: 'b', actorId: 'bob', membershipVersion: '2' });
-      assert.deepEqual(await call(path, fields, 'GET', body), [401, { error: 'unauthenticated' }]);
-      assert.deepEqual(await call('/snapshots/01', bearer(randomBytes(32).toString('base64url'))),
-        [401, { error: 'unauthenticated' }]);
+      await assertUnauthenticated(path, fields, 'GET', body);
+      await assertUnauthenticated('/snapshots/01', bearer(randomBytes(32).toString('base64url')));
       assert.deepEqual(await call(path, { ...a, ...fields }, 'GET', body), [200, [rowA]]);
       assert.deepEqual(await call('/companies/b/snapshots/01', a), [404, { error: 'not_found' }]);
     });
@@ -197,13 +203,13 @@ await test('snapshot HTTP against the disposable PostgreSQL cluster', async t =>
         const token = lifecycle.issue({ companyId: 'b', actorId: 'bob', membershipVersion: '2' });
         assert.deepEqual(await call('/snapshots/01', bearer(token)), [200, rowB]);
         assert.equal(lifecycle.revoke(token), true);
-        assert.deepEqual(await call('/snapshots/01', bearer(token)), [401, { error: 'unauthenticated' }]);
+        await assertUnauthenticated('/snapshots/01', bearer(token));
         assert.deepEqual(await call('/snapshots/01', b), [200, rowB]);
       });
       await t.test('expires an accepted bearer at the cutoff; a new session still works', async () => {
         assert.deepEqual(await call('/snapshots', b), [200, [rowB, rowB2]]);
         time = ttlMs;
-        assert.deepEqual(await call('/snapshots', b), [401, { error: 'unauthenticated' }]);
+        await assertUnauthenticated('/snapshots', b);
         const token = lifecycle.issue({ companyId: 'b', actorId: 'bob', membershipVersion: '2' });
         assert.deepEqual(await call('/snapshots', bearer(token)), [200, [rowB, rowB2]]);
       });

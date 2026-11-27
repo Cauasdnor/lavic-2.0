@@ -4,7 +4,7 @@ Base: `811502b035ed146bba10234731ebe06f8ea1a0ba`. Este recorte implementa a orig
 
 ## Contrato do host
 
-- `createSyntheticSessionStore({ ttlMs, now })`, de `src/synthetic-session.mjs`: armazenamento em memória, por processo. Por padrão, a validade é de 15 minutos desde a emissão, medida por relógio monotônico; a leitura não renova a sessão. O gate injeta o relógio para testar o instante exato da expiração.
+- `createSyntheticSessionStore({ ttlMs, now })`, de `src/synthetic-session.mjs`: armazenamento em memória, por processo. Por padrão, a validade é de 15 minutos desde a emissão, medida por relógio monotônico; a leitura não renova a sessão. O relógio injetado deve retornar milissegundos como número finito e monotônico (não decrescente). Uma leitura inválida impede a emissão com `RangeError` e, na resolução, não autentica a requisição. A emissão também rejeita um prazo que não seja finito ou não seja posterior à leitura. O gate injeta o relógio para testar o instante exato da expiração.
 - `issue({ companyId, actorId, membershipVersion })`: recebe somente escopo sintético escolhido pelo host, guarda uma cópia imutável e retorna um token opaco de 32 bytes aleatórios (base64url). A versão é texto decimal canônico positivo. Emitir não concede capacidade no banco.
 - `resolveSession(req)`: aceita somente um cabeçalho `Authorization: Bearer <token>` válido. Conecte-o como `createSnapshotHandler({ pool, resolveSession: sessions.resolveSession })`. Sem sessão, token inválido, expirado ou encerrado: `401` genérico, antes de obter uma conexão.
 - `revoke(token)`: logout explícito pelo host. Invalida apenas aquele token para novas requisições. Não interrompe uma leitura que já resolveu a sessão.

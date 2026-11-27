@@ -12,13 +12,16 @@ export function createSyntheticSessionStore({ now = () => performance.now(), ttl
       throw new TypeError('Invalid synthetic session scope');
     }
     const time = now();
+    if (!Number.isFinite(time)) throw new RangeError('Invalid session clock reading');
+    const expiresAt = time + ttlMs;
+    if (!Number.isFinite(expiresAt) || expiresAt <= time) throw new RangeError('Invalid session deadline');
     for (const [token, session] of sessions) {
       if (session.expiresAt <= time) sessions.delete(token);
     }
     const token = randomBytes(32).toString('base64url');
     sessions.set(token, {
       scope: Object.freeze({ companyId, actorId, membershipVersion }),
-      expiresAt: time + ttlMs,
+      expiresAt,
     });
     return token;
   }
@@ -31,7 +34,9 @@ export function createSyntheticSessionStore({ now = () => performance.now(), ttl
     const token = /^Bearer ([A-Za-z0-9_-]{43})$/i.exec(header)?.[1];
     const session = sessions.get(token);
     if (!session) return undefined;
-    if (now() >= session.expiresAt) {
+    const time = now();
+    if (!Number.isFinite(time)) return undefined;
+    if (time >= session.expiresAt) {
       sessions.delete(token);
       return undefined;
     }
