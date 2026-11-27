@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createServer, request } from 'node:http';
-import { randomUUID } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import pg from 'pg';
 import { createSnapshotHandler } from '../../src/snapshot-http.mjs';
+import { createSyntheticSessionStore } from '../../src/synthetic-session.mjs';
 
 const db = {
   host: '127.0.0.1', port: Number(process.env.LAVIC_GATE_PORT), database: 'postgres',
@@ -15,11 +16,12 @@ const readerPassword = process.env.LAVIC_GATE_READER_PASSWORD;
 const bootstrapPassword = process.env.LAVIC_GATE_BOOTSTRAP_PASSWORD;
 assert.ok(db.port > 0 && readerPassword && bootstrapPassword, 'Use scripts/test-postgres-read.py --http');
 
-const sessions = new Map();
+let time = 0;
+const ttlMs = 100;
+const lifecycle = createSyntheticSessionStore({ now: () => time, ttlMs });
+const bearer = token => ({ authorization: ['Bearer', token].join(' ') });
 function session(companyId, actorId, membershipVersion = '2') {
-  const token = randomUUID();
-  sessions.set(`Bearer ${token}`, Object.freeze({ companyId, actorId, membershipVersion }));
-  return { authorization: `Bearer ${token}` };
+  return bearer(lifecycle.issue({ companyId, actorId, membershipVersion }));
 }
 
 const a = session('a', 'alice');
@@ -48,7 +50,7 @@ await test('snapshot HTTP against the disposable PostgreSQL cluster', async t =>
   const readerPid = async () => (await pool.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;
   const pid = await readerPid();
   const server = createServer(createSnapshotHandler({
-    pool, resolveSession: req => sessions.get(req.headers.authorization),
+    pool, resolveSession: lifecycle.resolveSession,
   }));
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -101,7 +103,7 @@ await test('snapshot HTTP against the disposable PostgreSQL cluster', async t =>
         'Content-Type': 'application/json' };
       const body = JSON.stringify({ companyId: 'b', actorId: 'bob', membershipVersion: '2' });
       assert.deepEqual(await call(path, fields, 'GET', body), [401, { error: 'unauthenticated' }]);
-      assert.deepEqual(await call('/snapshots/01', { authorization: 'Bearer unknown' }),
+      assert.deepEqual(await call('/snapshots/01', bearer(randomBytes(32).toString('base64url'))),
         [401, { error: 'unauthenticated' }]);
       assert.deepEqual(await call(path, { ...a, ...fields }, 'GET', body), [200, [rowA]]);
       assert.deepEqual(await call('/companies/b/snapshots/01', a), [404, { error: 'not_found' }]);
@@ -190,6 +192,20 @@ await test('snapshot HTTP against the disposable PostgreSQL cluster', async t =>
         assert.equal(result.rowCount, 1);
         assert.deepEqual(await call('/snapshots/01', a), [403, { error: 'forbidden' }]);
         assert.deepEqual(await call('/snapshots/01', b), [200, rowB]);
+      });
+      await t.test('denies the same bearer after explicit server-side logout', async () => {
+        const token = lifecycle.issue({ companyId: 'b', actorId: 'bob', membershipVersion: '2' });
+        assert.deepEqual(await call('/snapshots/01', bearer(token)), [200, rowB]);
+        assert.equal(lifecycle.revoke(token), true);
+        assert.deepEqual(await call('/snapshots/01', bearer(token)), [401, { error: 'unauthenticated' }]);
+        assert.deepEqual(await call('/snapshots/01', b), [200, rowB]);
+      });
+      await t.test('expires an accepted bearer at the cutoff; a new session still works', async () => {
+        assert.deepEqual(await call('/snapshots', b), [200, [rowB, rowB2]]);
+        time = ttlMs;
+        assert.deepEqual(await call('/snapshots', b), [401, { error: 'unauthenticated' }]);
+        const token = lifecycle.issue({ companyId: 'b', actorId: 'bob', membershipVersion: '2' });
+        assert.deepEqual(await call('/snapshots', bearer(token)), [200, [rowB, rowB2]]);
       });
     } finally {
       await admin.end();
