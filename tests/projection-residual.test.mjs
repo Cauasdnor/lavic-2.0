@@ -1,57 +1,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { activateBatch, reviewActivation } from '../src/import/activate.ts';
+import { residualExercise } from '../src/import/residual-exercise.ts';
 import { recordCoverage } from '../src/import/coverage.ts';
 import { projectActivatedReview } from '../src/import/project.ts';
 
 const frozen = JSON.parse(readFileSync(new URL('./fixtures/projection-residual.json', import.meta.url)));
-const { companyId, baseDate, source, converted, cancelled } = frozen;
-const orderId = 'PED';
+const { source } = frozen;
 const titleKey = id => [source, 'P', id, '01'];
 const accountKey = JSON.stringify([source, 'A']);
-const company = { synthetic: true, companyId };
-const origin = { source, batchId: 'carteira-arquivada', baseDate, line: 2 };
-const proof = { confirmedBy: 'QA-sintetico', confirmedOn: baseDate, validThrough: '2024-03-09' };
-const absent = { state: 'confirmed-absent', ...proof };
-const items = { balances: { state: 'confirmed', amountCents: 20000, ...proof }, arrears: absent,
-  payroll: absent, taxes: absent, unbilledOrders: { state: 'confirmed', amountCents: 6565, ...proof } };
-
-function archive(name, edit = () => {}) {
-  const { assumed, open, reflected, schedule } = structuredClone(frozen.cases[name]);
-  const title = (index, openCents) => ({ kind: 'TITULO', origin: { ...origin, line: index + 3 }, value: {
-    direction: 'P', id: `FAT-${index}`, installment: '01', dueDate: reflected ? baseDate : '2024-03-03',
-    originalCents: converted[index], openCents, accountId: 'A', expectedDate: null, orderId, category: null,
-  } });
-  const current = { ...company, version: 'carteira-original', coverageVersion: null, positions: [
-    { kind: 'COMPROMISSO', origin, value: { id: orderId, originalCents: assumed, cancelledCents: cancelled, schedule } },
-    title(0, open), title(1, 0),
-  ] };
-  edit(current.positions);
-  const incoming = { ...company, batchId: 'lote-sintetico-a', bytes: new TextEncoder().encode(frozen.batchCsv) };
-  const review = reviewActivation(current, incoming);
-  assert.equal(review.status, 'reviewable', review.reason);
-  const approval = { approved: true, reviewId: review.reviewId };
-  const activated = activateBatch(current, incoming, approval);
-  assert.equal(activated.status, 'activated', activated.reason);
-  const { snapshot } = activated;
-  const snapshotVersion = snapshot.version;
-  const scope = { companyId, snapshotVersion, baseDate };
-  const coverage = recordCoverage(snapshot, name === 'zero' ? { ...items, unbilledOrders: absent } : items);
-  const input = { current, incoming, approval, ...scope, evaluationDate: baseDate, coverage, coverageVersion: coverage.version,
-    evidence: { ...scope, reconciledAccounts: [[source, 'A']], ...(reflected && { titles: [
-      { title: titleKey('FAT-0'), state: 'reflected-in-opening', date: baseDate },
-    ] }), orders: [{ source, scope: { ...scope, orderId }, state: 'complete', links: [
-      { title: titleKey('FAT-0'), state: 'confirmed', convertedCents: converted[0], openCents: open },
-      { title: titleKey('FAT-1'), state: 'confirmed', convertedCents: converted[1], openCents: 0 },
-    ], cancellations: [{ id: 'CANCEL-1', state: 'confirmed', amountCents: cancelled,
-      confirmedOn: baseDate, confirmedBy: proof.confirmedBy }] }] },
-    premise: { id: 'reserva-sintetica', version: 'v1', reserveCents: 2000, includeRescheduledReceivables: false },
-    scenario: { purchasePrincipalCents: 1000, conditions: { cash: { state: 'confirmed', priceCents: 1000,
-      feesCents: 0, payments: [{ date: '2024-03-05', amountCents: 1000 }] } } },
-  };
-  return { input, snapshot };
-}
+const archive = (name, edit) => residualExercise(frozen, name, edit);
 
 function projected(input) {
   const result = projectActivatedReview(input);
@@ -133,7 +91,7 @@ test('attested title and cancellation amounts must match even when residual cent
 test('an already linked title or cancellation cannot be reused by another order', () => {
   for (const reuse of ['title', 'cancellation']) {
     const { input } = archive('partial', rows => rows.push({ ...rows[0], value: { id: 'PED-2',
-      originalCents: reuse === 'title' ? 3201 : 977, cancelledCents: reuse === 'title' ? 0 : cancelled,
+      originalCents: reuse === 'title' ? 3201 : 977, cancelledCents: reuse === 'title' ? 0 : frozen.cancelled,
       schedule: [{ date: '2024-03-04', amountCents: 200 }] } }));
     const first = input.evidence.orders[0];
     input.evidence.orders.push({ ...first, scope: { ...first.scope, orderId: 'PED-2' },
@@ -143,7 +101,7 @@ test('an already linked title or cancellation cannot be reused by another order'
 });
 
 test('the snapshot must schedule exactly the positive residual after cutoff and no later than day 30', () => {
-  for (const schedule of [[], [{ date: baseDate, amountCents: 6565 }], [{ date: '2024-03-03', amountCents: 12345 }],
+  for (const schedule of [[], [{ date: frozen.baseDate, amountCents: 6565 }], [{ date: '2024-03-03', amountCents: 12345 }],
     [{ date: '2024-04-02', amountCents: 6565 }]]) {
     const { input } = archive('partial', rows => rows[0].value.schedule = schedule);
     refuses(input);
@@ -153,7 +111,7 @@ test('the snapshot must schedule exactly the positive residual after cutoff and 
 });
 
 test('confirmed absence contradicts a positive residual without removing known cents', () => {
-  const { input, snapshot } = archive('partial');
+  const { input, snapshot, items, absent } = archive('partial');
   const coverage = recordCoverage(snapshot, { ...items, unbilledOrders: absent });
   const { projection } = projected({ ...input, coverage, coverageVersion: coverage.version });
   assert.deepEqual(projection.pending, [{ reason: 'coverage-conflict', check: 'unbilledOrders', blocking: true }]);
