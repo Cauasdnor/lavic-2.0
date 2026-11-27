@@ -1,3 +1,4 @@
+import { openSecondaryRoutes } from './offline-menu.mjs';
 import assert from 'node:assert/strict';
 
 const text = locator => locator.innerText();
@@ -27,14 +28,15 @@ export async function verifyImport({page, cdp, url, source, heading, inspect, ca
     await heading('Início');
     const reference = await cash();
     assert.equal(reference.length, 4);
-    assert.equal(await route.count(), 1, 'Demo 02 exposes the synthetic CSV preview route to Gestor');
     const changes = page.locator('.build summary');
     await tabTo(changes);
     await page.keyboard.press('Enter');
     assert.equal(await text(page.locator('.build code')), source);
-    assert.match(await text(page.locator('.build')), /Dados sintéticos • Demo 0[2-9] • \d{2}\/\d{2}\/\d{4}/);
+    assert.match(await text(page.locator('.build')), /Dados sintéticos • Demo (?:0[2-9]|10) • \d{2}\/\d{2}\/\d{4}/);
     await page.keyboard.press('Enter');
     assert.equal(await page.locator('.build details').getAttribute('open'), null);
+    await openSecondaryRoutes(page);
+    assert.equal(await route.count(), 1, 'Demo 02 exposes the synthetic CSV preview route to Gestor');
     await tabTo(route);
     await page.keyboard.press('Enter');
     await heading('Prévia de CSV');
@@ -118,6 +120,7 @@ export async function verifyImport({page, cdp, url, source, heading, inspect, ca
     await heading('Início');
     assert.deepEqual(await cash(), reference);
     await profile.selectOption('finance');
+    await openSecondaryRoutes(page);
     await route.click();
     await heading('Prévia de CSV');
     await profile.selectOption('consult');
@@ -127,6 +130,7 @@ export async function verifyImport({page, cdp, url, source, heading, inspect, ca
     assert.deepEqual(await cash(),reference);
     await page.reload();
     await start.click();
+    await openSecondaryRoutes(page);
     await route.click();
     assert.equal(await sample.inputValue(),'valid');
     assert.equal(await filter.inputValue(),'all');

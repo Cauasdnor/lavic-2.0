@@ -1,3 +1,4 @@
+import { openSecondaryRoutes } from './offline-menu.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fixture} from '../src/demo.ts';
@@ -20,6 +21,7 @@ export async function verifyProjection({page, cdp, url, heading, inspect}) {
     await page.setViewportSize({width,height:940});
     await page.goto(url);
     await page.getByRole('button',{name:'Ver demonstração'}).click();
+    await openSecondaryRoutes(page);
     assert.equal(await route.count(),1,'Demo 06 exposes the separate batch projection route');
     // Delay loading the integration module so the same journey proves RED on Demo 05.
     const {projectionExercise, projectionInput} = await import('../src/import/projection-exercise.ts');
@@ -108,10 +110,12 @@ export async function verifyProjection({page, cdp, url, heading, inspect}) {
     await page.getByLabel('Perfil de demonstração').selectOption('consult');
     assert.equal(await route.count(),0);
     await page.getByLabel('Perfil de demonstração').selectOption('finance');
+    await openSecondaryRoutes(page);
     await route.click();
     assert.equal(await result.count(),0);
     await page.reload();
     await page.getByRole('button',{name:'Ver demonstração'}).click();
+    await openSecondaryRoutes(page);
     await route.click();
     assert.equal(await select.inputValue(),'missing');
     assert.equal(await result.count(),0);

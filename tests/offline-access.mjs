@@ -1,3 +1,4 @@
+import { openSecondaryRoutes } from './offline-menu.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {project} from '../src/engine.ts';
@@ -39,8 +40,9 @@ export async function verifyAccess({page, cdp, url, heading, inspect}) {
     await page.setViewportSize({width,height:940});
     await page.goto(url);
     await open.click();
+    await openSecondaryRoutes(page);
     assert.equal(await route.count(), 1, 'Gestor exposes the Acessos exercise');
-    assert.match(await page.locator('.build').innerText(), /Dados sintéticos • Demo 09 • \d{2}\/\d{2}\/\d{4}/);
+    assert.match(await page.locator('.build').innerText(), /Dados sintéticos • Demo (?:09|10) • \d{2}\/\d{2}\/\d{4}/);
     await enter(route);
     await heading('Acessos');
     assert.ok(await page.locator('h1').evaluate(el=>el===document.activeElement));
@@ -136,11 +138,13 @@ export async function verifyAccess({page, cdp, url, heading, inspect}) {
     await profile.selectOption('consult');
     assert.equal(await route.count(),0);
     await profile.selectOption('manager');
+    await openSecondaryRoutes(page);
     await enter(route);
     assert.equal(await confirm.count(),0);
     assert.deepEqual(await events(),restored);
     await page.reload();
     await open.click();
+    await openSecondaryRoutes(page);
     await enter(route);
     assert.deepEqual(await memberRows(),seed);
     assert.deepEqual(await events(),[]);

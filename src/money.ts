@@ -3,9 +3,10 @@ const tens = ['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta'
 const hundreds = ['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
 const scales = [['',''],['mil','mil'],['milhão','milhões'],['bilhão','bilhões'],['trilhão','trilhões']];
 
-export function money(cents: number): string {
-  const abs = BigInt(Math.abs(cents));
-  return `${cents < 0 ? '-' : ''}R$ ${(abs / 100n).toLocaleString('pt-BR')},${String(abs % 100n).padStart(2,'0')}`;
+export function money(cents: number | bigint): string {
+  const value = BigInt(cents);
+  const abs = value < 0n ? -value : value;
+  return `${value < 0n ? '-' : ''}R$ ${(abs / 100n).toLocaleString('pt-BR')},${String(abs % 100n).padStart(2,'0')}`;
 }
 
 function group(n: number): string {

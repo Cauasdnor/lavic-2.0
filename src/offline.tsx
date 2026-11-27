@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { centsFromText, fixture, initialDraft, readDraft, type Draft, type Sample } from './demo.ts';
 import { project, type Projection } from './engine.ts';
@@ -20,10 +20,16 @@ import { BatchCoverage, type CoverageHistory } from './import/batch-coverage.tsx
 import {OfflineAccess,canOpenAccess,initialAccess} from './offline-access.tsx';
 
 type Screen = 'landing' | 'home' | 'simulation' | 'comparison' | 'csv' | 'batch' | 'activation' | 'coverage' | 'batch-projection' | 'residual' | 'history' | 'access';
+const titles = {landing:'Como repor o estoque sem apertar o caixa?',home:'Início',simulation:'Simulação',comparison:'Comparativo',csv:'Prévia de CSV',batch:'Comparar lotes',activation:'Ativar lote',coverage:'Confirmar cobertura','batch-projection':'Projeção do lote',residual:'Residual não faturado',history:'Resultados anteriores',access:'Acessos'};
 const complete = project(fixture('complete'));
 const partial = project(fixture('partial'));
+const narrowLayout = window.matchMedia('(max-width: 60rem)');
+const subscribeLayout = (update:()=>void) => {
+  narrowLayout.addEventListener('change',update);
+  return () => narrowLayout.removeEventListener('change',update);
+};
 
-function Amount({cents}:{cents:number}) { return <span className="amount">{money(cents)}</span>; }
+function Amount({cents}:{cents:number|bigint}) { return <span className="amount">{money(cents)}</span>; }
 function Coverage({result}:{result:Projection}) {
   return result.pending.some(item => item.blocking) ? <p className="notice"><strong>Leitura preliminar.</strong> Folha de pagamento não confirmada. Os saldos conhecidos não permitem concluir sobre a reserva.</p> : null;
 }
@@ -35,7 +41,7 @@ function Metadata({result}:{result:Projection}) {
     <div><dt>Regras</dt><dd>{result.versions.rules}</dd></div></dl>
     <details><summary>Identificador do cálculo</summary><code id="input-hash">{result.inputHash}</code></details></section>;
 }
-function Cash({result,profile}:{result:Projection;profile:Profile}) {
+function Cash({result,profile,compact,onSimulate}:{result:Projection;profile:Profile;compact:boolean;onSimulate?:()=>void}) {
   const scenario = result.scenarios.none;
   if (scenario.classification === 'missing-conditions') throw new Error('Missing reference baseline');
   const isPartial = scenario.classification === 'inconclusive';
@@ -45,10 +51,13 @@ function Cash({result,profile}:{result:Projection;profile:Profile}) {
   const y = (value:number) => 164 - 150 * (value - bottom) / (top - bottom || 1);
   const x = (i:number) => 10 + 580 * i / (points.length - 1);
   const worstIndex = points.findIndex(p => p.date === scenario.worst.date);
+  const headroom = !isPartial && <p className="headroom">{scenario.headroomCents > 0 ? 'Sobra acima da reserva: ' : scenario.headroomCents < 0 ? 'Falta para a reserva: ' : 'Diferença para a reserva: '}<strong id="cash-headroom"><Amount cents={Math.abs(scenario.headroomCents)}/></strong></p>;
   return <>
     <Coverage result={result}/>
-    {!isPartial && <p className="headroom">{scenario.headroomCents > 0 ? 'Sobra acima da reserva: ' : scenario.headroomCents < 0 ? 'Falta para a reserva: ' : 'Diferença para a reserva: '}<strong id="cash-headroom"><Amount cents={Math.abs(scenario.headroomCents)}/></strong></p>}
-    <p className="readout">{isPartial ? 'Menor saldo conhecido sem compra:' : 'Sem comprar, o menor saldo em 30 dias é'} <strong id="cash-worst"><Amount cents={scenario.worst.balanceCents}/></strong> <time dateTime={scenario.worst.date}>{civil(scenario.worst.date)}</time>{!isPartial && <span>({classifications[scenario.classification].toLowerCase()})</span>}</p>
+    {!compact && headroom}
+    <p className="readout">{isPartial ? 'Menor saldo conhecido sem compra:' : compact ? 'Menor saldo em 30 dias, sem compra:' : 'Sem comprar, o menor saldo em 30 dias é'} <strong id="cash-worst"><Amount cents={scenario.worst.balanceCents}/></strong> <time dateTime={scenario.worst.date}>{civil(scenario.worst.date)}</time>{!isPartial && !compact && <span>({classifications[scenario.classification].toLowerCase()})</span>}</p>
+    {onSimulate && <button className="primary cash-action" onClick={onSimulate}>Simular compra</button>}
+    {compact && headroom}
     <figure className="plot"><svg viewBox="0 0 600 178" preserveAspectRatio="none" aria-hidden="true">
       {[14,64,114,164].map(v => <line key={v} x1="10" x2="590" y1={v} y2={v} stroke="#385481"/>)}
       {!isPartial && <line x1="10" x2="590" y1={y(result.reserveCents)} y2={y(result.reserveCents)} stroke="white" strokeWidth="2" strokeDasharray="6 6" vectorEffect="non-scaling-stroke"/>}
@@ -60,13 +69,30 @@ function Cash({result,profile}:{result:Projection;profile:Profile}) {
     <Metadata result={result}/>
   </>;
 }
-function Compare({result}:{result:Projection}) {
+function Compare({result,compact}:{result:Projection;compact:boolean}) {
   const blocked = result.pending.some(item => item.blocking);
-  return <><Coverage result={result}/><p>Adiar não é economizar. Leia as parcelas fora dos 30 dias antes de comparar as opções.</p>
+  const scenarios = Object.entries(result.scenarios);
+  const table = <>
     <div className="table-scroll" tabIndex={0} role="region" aria-label="Tabela do comparativo" aria-describedby="compare-scroll-tip"><table className="comparison"><caption>Reposição de estoque: efeitos no caixa</caption>
       <thead><tr><th scope="col">Opção</th><th scope="col">Leitura</th><th scope="col">Data do menor saldo</th><th scope="col">Menor saldo{blocked ? ' conhecido' : ''}</th>{!blocked && <th scope="col">Folga sobre a reserva</th>}<th scope="col">Pagamentos nos 30 dias</th><th scope="col">Pagamentos após 30 dias</th></tr></thead>
-      <tbody>{Object.entries(result.scenarios).map(([key,s]) => <tr key={key} data-scenario={key}><th scope="row">{labels[key as keyof typeof labels]}</th><td className={s.classification === 'negative-balance' || s.classification === 'below-reserve' ? 'status-bad' : undefined}>{classifications[s.classification]}</td>{s.classification === 'missing-conditions' ? <td colSpan={blocked ? 4 : 5}>Sem métricas</td> : <><td><time dateTime={s.worst.date}>{civil(s.worst.date)}</time></td><td data-worst><Amount cents={s.worst.balanceCents}/></td>{!blocked && <td data-headroom><Amount cents={s.headroomCents}/></td>}<td><Payments payments={s.within}/></td><td><Payments payments={s.after}/></td></>}</tr>)}</tbody>
-    </table></div><p className="table-tip" id="compare-scroll-tip">Se necessário, role a tabela para o lado para ver todas as parcelas.</p><Metadata result={result}/></>;
+      <tbody>{scenarios.map(([key,s]) => <tr key={key} data-scenario={key}><th scope="row">{labels[key as keyof typeof labels]}</th><td className={s.classification === 'negative-balance' || s.classification === 'below-reserve' ? 'status-bad' : undefined}>{classifications[s.classification]}</td>{s.classification === 'missing-conditions' ? <td colSpan={blocked ? 4 : 5}>Sem métricas</td> : <><td><time dateTime={s.worst.date}>{civil(s.worst.date)}</time></td><td data-worst><Amount cents={s.worst.balanceCents}/></td>{!blocked && <td data-headroom><Amount cents={s.headroomCents}/></td>}<td><Payments payments={s.within}/></td><td><Payments payments={s.after}/></td></>}</tr>)}</tbody>
+    </table></div><p className="table-tip" id="compare-scroll-tip">Se necessário, role a tabela para o lado para ver todas as parcelas.</p></>;
+  return <><Coverage result={result}/><p>Adiar não é economizar. Confira os pagamentos após os 30 dias antes de comparar as opções.</p>
+    {compact ? <>
+      <section className="scenario-summary" aria-labelledby="scenario-summary-title">
+        <h2 id="scenario-summary-title">Resumo das opções</h2>
+        <ul role="list">{scenarios.map(([key,s])=><li key={key}>
+          <h3>{labels[key as keyof typeof labels]}</h3>
+          {s.classification==='missing-conditions' ? <p>Condição não informada</p> : <dl>
+            <div><dt>Menor saldo{blocked && ' conhecido'}</dt><dd><strong><Amount cents={s.worst.balanceCents}/></strong> em <time dateTime={s.worst.date}>{civil(s.worst.date)}</time></dd></div>
+            {!blocked && <div><dt>Situação da reserva</dt><dd className={s.classification==='negative-balance'||s.classification==='below-reserve'?'status-bad':undefined}>{classifications[s.classification]}</dd></div>}
+            <div><dt>Total a pagar após 30 dias</dt><dd><Amount cents={s.after.reduce((sum,p)=>sum+BigInt(p.amountCents),0n)}/></dd></div>
+          </dl>}
+        </li>)}</ul>
+      </section>
+      <details className="comparison-details"><summary>Ver tabela detalhada</summary>{table}</details>
+    </> : table}
+    <Metadata result={result}/></>;
 }
 function Payments({payments}:{payments:readonly {date:string;amountCents:number}[]}) {
   return payments.length ? <ul>{payments.map((p,i)=><li key={i}><time dateTime={p.date}>{civil(p.date)}</time>: <Amount cents={p.amountCents}/></li>)}</ul> : <>Nenhum</>;
@@ -93,6 +119,7 @@ function Simulation({draft,setDraft,onCompare,result}:{draft:Draft;setDraft:Reac
   </form><Metadata result={result}/></>;
 }
 function App(){
+  const compact = useSyncExternalStore(subscribeLayout,()=>narrowLayout.matches);
   const [screen,setScreen]=useState<Screen>('landing');
   const [sample,setSample]=useState<Sample>('complete');
   const [profile,setProfile]=useState<Profile>('manager');
@@ -102,14 +129,23 @@ function App(){
   const [coverage,setCoverage]=useState<CoverageHistory|null>(null);
   const [access,setAccess]=useState(initialAccess);
   const focusHeading = useRef(false);
+  const headingNode = useRef<HTMLHeadingElement>(null);
+  const secondaryMenu = useRef<HTMLDetailsElement>(null);
   const baseline = sample==='complete'?complete:sample==='partial'?partial:null;
-  function go(next:Screen) { if (next!==screen){ focusHeading.current=true; setScreen(next); } }
+  function go(next:Screen) {
+    if (next!==screen || secondaryMenu.current?.open) {
+      if (secondaryMenu.current) secondaryMenu.current.open=false;
+      if (next===screen) { headingNode.current?.focus(); return; }
+      focusHeading.current=true;
+      setScreen(next);
+    }
+  }
   function submit(value:Draft){
     if (profile==='consult' || sample==='empty') return;
     setComparison(project(readDraft(sample,value))); go('comparison');
   }
-  const title = {landing:'Como repor o estoque sem apertar o caixa?',home:'Início',simulation:'Simulação',comparison:'Comparativo',csv:'Prévia de CSV',batch:'Comparar lotes',activation:'Ativar lote',coverage:'Confirmar cobertura','batch-projection':'Projeção do lote',residual:'Residual não faturado',history:'Resultados anteriores',access:'Acessos'}[screen];
-  const h1 = <h1 key={screen} tabIndex={-1} ref={node=>{if(node && focusHeading.current){focusHeading.current=false;node.focus();}}}>{title}</h1>;
+  const title = titles[screen];
+  const h1 = <h1 key={screen} tabIndex={-1} ref={node=>{headingNode.current=node;if(node && focusHeading.current){focusHeading.current=false;node.focus();}}}>{title}</h1>;
   const cash = complete.scenarios.cash;
   if (screen==='landing') return <main className="layout" id="main" tabIndex={-1}><section className="hero"><svg viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true"><path d="M0 249C260 249 386 179 583 179S856 144 1000 28" fill="none" stroke="#0055ff" strokeWidth="3" vectorEffect="non-scaling-stroke"/></svg>
     <div>{h1}<p>Veja o que muda no seu caixa nos próximos 30 dias antes de negociar a compra.</p><button className="primary" onClick={()=>go('home')}>Ver demonstração</button></div>
@@ -118,14 +154,17 @@ function App(){
   const canSimulate = baseline && profile!=='consult';
   const canPreview = profile!=='consult';
   const canAccess = canOpenAccess(access,profile);
+  const routeButton = (route:Screen) => <button key={route} aria-current={route===screen?'page':undefined} onClick={()=>go(route)}>{titles[route]}</button>;
+  const secondary = <>{canPreview && (['csv','batch','activation','coverage','batch-projection','residual','history'] as const).map(routeButton)}{canAccess && routeButton('access')}</>;
   return <main className="layout" id="main" tabIndex={-1}>
-    <div className="toolbar"><nav aria-label="Demonstração"><button aria-current={screen==='home'?'page':undefined} onClick={()=>go('home')}>Início</button>{canSimulate && <button aria-current={screen==='simulation'?'page':undefined} onClick={()=>go('simulation')}>Simulação</button>}{canSimulate && comparison && <button aria-current={screen==='comparison'?'page':undefined} onClick={()=>go('comparison')}>Comparativo</button>}{canPreview && <><button aria-current={screen==='csv'?'page':undefined} onClick={()=>go('csv')}>Prévia de CSV</button><button aria-current={screen==='batch'?'page':undefined} onClick={()=>go('batch')}>Comparar lotes</button><button aria-current={screen==='activation'?'page':undefined} onClick={()=>go('activation')}>Ativar lote</button><button aria-current={screen==='coverage'?'page':undefined} onClick={()=>go('coverage')}>Confirmar cobertura</button><button aria-current={screen==='batch-projection'?'page':undefined} onClick={()=>go('batch-projection')}>Projeção do lote</button><button aria-current={screen==='residual'?'page':undefined} onClick={()=>go('residual')}>Residual não faturado</button><button aria-current={screen==='history'?'page':undefined} onClick={()=>go('history')}>Resultados anteriores</button></>}{canAccess && <button aria-current={screen==='access'?'page':undefined} onClick={()=>go('access')}>Acessos</button>}</nav>
+    <div className="toolbar"><nav aria-label="Demonstração">{routeButton('home')}{canSimulate && routeButton('simulation')}{canSimulate && comparison && routeButton('comparison')}
+      {(canPreview || canAccess) && (compact ? <details className="secondary-routes" ref={secondaryMenu}><summary>Outras rotas</summary><div>{secondary}</div></details> : secondary)}</nav>
       <div className="selectors"><label>Perfil de demonstração<select value={profile} onChange={e=>{setProfile(e.target.value as Profile);setDraft(initialDraft());setComparison(null);go('home');}}><option value="manager">Gestor</option><option value="finance">Financeiro</option><option value="consult">Consulta</option></select></label>
       <label>Cobertura sintética<select value={sample} onChange={e=>{setSample(e.target.value as Sample);setComparison(null);go('home');}}><option value="complete">Completa</option><option value="partial">Parcial</option><option value="empty">Sem dados</option></select></label></div>
     </div>{h1}
-    {screen==='home' && (baseline ? <Cash result={baseline} profile={profile}/> : <><p>Nenhum retrato disponível</p><p>Escolha uma cobertura sintética para ver a projeção.</p>{profile==='consult' && <p>Peça revisão ao financeiro</p>}</>)}
+    {screen==='home' && (baseline ? <Cash result={baseline} profile={profile} compact={compact} onSimulate={canSimulate?()=>go('simulation'):undefined}/> : <><p>Nenhum retrato disponível</p><p>Escolha uma cobertura sintética para ver a projeção.</p>{profile==='consult' && <p>Peça revisão ao financeiro</p>}</>)}
     {screen==='simulation' && canSimulate && <Simulation draft={draft} setDraft={setDraft} onCompare={submit} result={baseline}/>}
-    {screen==='comparison' && canSimulate && comparison && <Compare result={comparison}/>}
+    {screen==='comparison' && canSimulate && comparison && <Compare result={comparison} compact={compact}/>}
     {screen==='csv' && canPreview && <CsvPreview/>}
     {screen==='batch' && canPreview && <BatchComparison/>}
     {screen==='activation' && canPreview && <BatchActivation history={activation} onActivate={value=>{setActivation(value);setCoverage(null);}}/>}

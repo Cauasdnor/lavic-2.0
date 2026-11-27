@@ -1,3 +1,4 @@
+import { openSecondaryRoutes } from './offline-menu.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {projectActivatedReview} from '../src/import/project.ts';
@@ -23,8 +24,9 @@ export async function verifyResidual({page, cdp, url, heading, inspect}) {
     await page.setViewportSize({width,height:940});
     await page.goto(url);
     await page.getByRole('button',{name:'Ver demonstração'}).click();
+    await openSecondaryRoutes(page);
     assert.equal(await route.count(),1,'Demo 07 exposes the separate residual exercise');
-    assert.match(await page.locator('.build').innerText(),/Dados sintéticos • Demo 0[7-9] • \d{2}\/\d{2}\/\d{4}/);
+    assert.match(await page.locator('.build').innerText(),/Dados sintéticos • Demo (?:0[7-9]|10) • \d{2}\/\d{2}\/\d{4}/);
     const {residualExercise} = await import('../src/import/residual-exercise.ts');
     await tabTo(route);
     await page.keyboard.press('Enter');
@@ -104,6 +106,7 @@ export async function verifyResidual({page, cdp, url, heading, inspect}) {
     await page.getByLabel('Perfil de demonstração').selectOption('consult');
     assert.equal(await route.count(),0);
     await page.getByLabel('Perfil de demonstração').selectOption('finance');
+    await openSecondaryRoutes(page);
     await route.click();
     assert.equal(await select.inputValue(),'partial');
     assert.equal(await result.count(),0);
@@ -111,6 +114,7 @@ export async function verifyResidual({page, cdp, url, heading, inspect}) {
     await run.click();
     await page.reload();
     await page.getByRole('button',{name:'Ver demonstração'}).click();
+    await openSecondaryRoutes(page);
     await route.click();
     assert.equal(await select.inputValue(),'partial');
     assert.equal(await result.count(),0);

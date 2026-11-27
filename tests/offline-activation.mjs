@@ -1,3 +1,4 @@
+import { openSecondaryRoutes } from './offline-menu.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { previewCsv } from '../src/import/csv.ts';
@@ -54,6 +55,7 @@ export async function verifyActivation({page, cdp, url, heading, inspect}) {
     await heading('Início');
     const reference = await cash();
     assert.equal(reference.length,4);
+    await openSecondaryRoutes(page);
     assert.equal(await route.count(),1,'Demo 04 exposes the separate activation route');
     await tabTo(route);
     await page.keyboard.press('Enter');
@@ -118,6 +120,7 @@ export async function verifyActivation({page, cdp, url, heading, inspect}) {
     assert.deepEqual(await cash(),reference);
     const profile = page.getByLabel('Perfil de demonstração');
     await profile.selectOption('finance');
+    await openSecondaryRoutes(page);
     await route.click();
     assert.deepEqual(await inventory(active),successor);
     assert.deepEqual(await inventory(previous),opening);
@@ -127,6 +130,7 @@ export async function verifyActivation({page, cdp, url, heading, inspect}) {
     assert.deepEqual(await cash(),reference);
     await page.reload();
     await nav('Ver demonstração').click();
+    await openSecondaryRoutes(page);
     await route.click();
     assert.equal(await sample.inputValue(),'eligible');
     assert.deepEqual(await inventory(active),opening);

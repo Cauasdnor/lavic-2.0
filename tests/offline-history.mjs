@@ -1,3 +1,4 @@
+import { openSecondaryRoutes } from './offline-menu.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {ResultArchive} from '../src/import/result-archive.ts';
@@ -15,8 +16,9 @@ export async function verifyHistory({page, cdp, url, heading, inspect}) {
   const route = page.getByRole('button', {name:'Resultados anteriores', exact:true});
   await page.goto(url);
   await page.getByRole('button', {name:'Ver demonstração'}).click();
+  await openSecondaryRoutes(page);
   assert.equal(await route.count(), 1, 'Demo 08 exposes the separate archived history route');
-  assert.match(await page.locator('.build').innerText(), /Dados sintéticos • Demo 0[89] • \d{2}\/\d{2}\/\d{4}/);
+  assert.match(await page.locator('.build').innerText(), /Dados sintéticos • Demo (?:0[89]|10) • \d{2}\/\d{2}\/\d{4}/);
 
   const exercise = projectionExercise(files('csv'));
   const context = {synthetic:true, companyId:exercise.input.companyId};
@@ -47,6 +49,7 @@ export async function verifyHistory({page, cdp, url, heading, inspect}) {
     await page.setViewportSize({width,height:940});
     await page.goto(url);
     await page.getByRole('button', {name:'Ver demonstração'}).click();
+    await openSecondaryRoutes(page);
     await enter(route);
     await heading('Resultados anteriores');
     assert.ok(await page.locator('h1').evaluate(el=>el===document.activeElement));
@@ -115,11 +118,13 @@ export async function verifyHistory({page, cdp, url, heading, inspect}) {
     await profile.selectOption('consult');
     assert.equal(await route.count(),0);
     await profile.selectOption('finance');
+    await openSecondaryRoutes(page);
     await route.click();
     await heading('Resultados anteriores');
     assert.equal(await detail.count(),0);
     await page.reload();
     await page.getByRole('button',{name:'Ver demonstração'}).click();
+    await openSecondaryRoutes(page);
     await route.click();
     assert.equal(await snapshot.inputValue(),'');
     assert.equal(await coverage.inputValue(),'');

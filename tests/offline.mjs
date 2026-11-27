@@ -16,9 +16,13 @@ import { verifyProjection } from './offline-projection.mjs';
 import { verifyResidual } from './offline-residual.mjs';
 import { verifyAccess } from "./offline-access.mjs";
 import { verifyHistory } from './offline-history.mjs';
+import { verifyMobile } from './offline-mobile.mjs';
 
 const artifact = resolve(process.argv[2]);
 const out = resolve(process.argv[3]);
+const journeys = process.argv.slice(4);
+const supported = ['--mobile-gestor','--access-audit','--result-history','--import-preview','--batch-comparison','--batch-activation','--coverage-confirmation','--batch-projection','--residual-projection'];
+assert.ok(journeys.every(flag=>supported.includes(flag)), `Unknown offline journey: ${journeys.filter(flag=>!supported.includes(flag)).join(', ')}`);
 const html = readFileSync(artifact, 'utf8');
 const sha = text => createHash('sha256').update(text).digest('hex');
 const source = /<meta name="lavic-source" content="([a-f0-9]{40})">/.exec(html)?.[1];
@@ -52,6 +56,10 @@ try {
   async function heading(text) {
     await page.getByRole('heading', { level: 1, name: text }).waitFor({timeout:4000});
   }
+  async function openComparisonDetails() {
+    const summary=page.locator('.comparison-details:not([open]) > summary');
+    if(await summary.count()) await summary.press('Enter');
+  }
   async function inspect(screen, width, screenshot = false) {
     const size = await page.evaluate(() => ({viewport:innerWidth, page:document.documentElement.clientWidth, scroll:document.documentElement.scrollWidth}));
     assert.equal(size.viewport, width);
@@ -72,6 +80,11 @@ try {
     const capture = `${name}.png`;
     await page.screenshot({path:resolve(out, capture)});
     return {capture, sha256:sha(readFileSync(resolve(out,capture)))};
+  }
+  let mobileChecks;
+  if(journeys.includes('--mobile-gestor')) {
+    mkdirSync(resolve(out,'rendered'),{recursive:true});
+    mobileChecks = await verifyMobile({page,cdp,url,heading,inspect,captureViewport,out,oracle});
   }
   const accessChecks = process.argv.includes("--access-audit")
     ? await verifyAccess({page, cdp, url, heading, inspect}) : undefined;
@@ -130,6 +143,7 @@ try {
     await inspect('simulacao', width, width === 1440);
     await page.getByRole('button',{name:'Comparar opções'}).click();
     await heading('Comparativo');
+    await openComparisonDetails();
     for (const [key, expected] of Object.entries(oracle)) {
       const row = page.locator(`[data-scenario=${key}]`);
       assert.equal(normalized(await row.locator('[data-worst]').innerText()), money(expected.worst[1]));
@@ -200,7 +214,7 @@ try {
   assert.deepEqual([...network], []);
   assert.deepEqual(errors, []);
   const report = {source, artifact:artifact.split('/').pop(), sha256:sha(readFileSync(artifact)), chromium:browser.version(),
-    network:[...network], errors, observations, importChecks, reconcileChecks, activationChecks, coverageChecks, projectionChecks, residualChecks, historyChecks, accessChecks, checks: ['30 daily baseline values plus all four option summaries, dates and future payments against the Python oracle at each width',
+    network:[...network], errors, journeys, observations, mobileChecks, importChecks, reconcileChecks, activationChecks, coverageChecks, projectionChecks, residualChecks, historyChecks, accessChecks, checks: ['30 daily baseline values plus all four option summaries, dates and future payments against the Python oracle at each width',
     'Complete and partial input SHA-256 match native Node', 'Manrope loaded; measured tabular digits at all widths',
     'Trusted Tab/Enter activation and route focus; ArrowRight moves only the comparison table at 320px',
     'Partial, missing terms, bad date, cent mismatch, one-cent edit, three profiles, empty state, reset on reload'],

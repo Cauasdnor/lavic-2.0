@@ -1,3 +1,4 @@
+import { openSecondaryRoutes } from './offline-menu.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -30,6 +31,7 @@ export async function verifyReconcile({ page, cdp, url, heading, inspect, captur
     await heading('Início');
     const reference = await cash();
     assert.equal(reference.length,4);
+    await openSecondaryRoutes(page);
     assert.equal(await route.count(),1, 'Demo 03 exposes the batch comparison route');
     await tabTo(route);
     await page.keyboard.press('Enter');
@@ -109,6 +111,7 @@ export async function verifyReconcile({ page, cdp, url, heading, inspect, captur
     assert.deepEqual(await cash(),reference);
     const profile = page.getByLabel('Perfil de demonstração');
     await profile.selectOption('finance');
+    await openSecondaryRoutes(page);
     await route.click();
     await heading('Comparar lotes');
     await profile.selectOption('consult');
@@ -118,6 +121,7 @@ export async function verifyReconcile({ page, cdp, url, heading, inspect, captur
     assert.deepEqual(await cash(),reference);
     await page.reload();
     await start.click();
+    await openSecondaryRoutes(page);
     await route.click();
     assert.equal(await sample.inputValue(),'review');
     assert.equal(await filter.inputValue(),'all');
