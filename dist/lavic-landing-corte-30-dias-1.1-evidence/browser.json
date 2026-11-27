@@ -1,0 +1,2060 @@
+{
+  "browser": "143.0.7499.0",
+  "artifactSha256": "f73a4b0adcf8f860ccda130c8454af93da026f0562ea886a8a8b908447c9be26",
+  "demoSha256": "e9403510455c2a20813789afea7d081dea80ac4881fdb947eea8f9278da330fc",
+  "observations": [
+    {
+      "width": 800,
+      "height": 320,
+      "ctaBottom": 294.71875,
+      "fold": {
+        "left": 32,
+        "top": 250.71875,
+        "right": 205.1875,
+        "bottom": 294.71875,
+        "width": 800,
+        "height": 320,
+        "scrollY": 0,
+        "clientWidth": 800,
+        "scrollWidth": 800,
+        "clickable": true,
+        "pointerOpenedDemo": true
+      },
+      "facts": [
+        {
+          "text": "R$ 31.200",
+          "box": [
+            689,
+            188.359375,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "−R$ 8.800",
+          "box": [
+            690,
+            226.734375,
+            78,
+            24
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "R$ 31.200",
+          "box": [
+            689,
+            316.296875,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "R$ 11.200",
+          "box": [
+            689,
+            355.671875,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "Neste exemplo, o menor saldo ocorre em 28/11.",
+          "box": [
+            420,
+            397.25,
+            348,
+            21.609375
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "Na compra a prazo, ainda ficam R$ 40 mil a pagar.",
+          "box": [
+            420,
+            483.09375,
+            348,
+            48
+          ],
+          "lines": 5,
+          "visible": true
+        },
+        {
+          "text": "A prazo e sem comprar têm o mesmo menor saldo em 30 dias neste exemplo. Isso não significa que a compra a prazo esteja paga.",
+          "box": [
+            420,
+            589.875,
+            348,
+            64.828125
+          ],
+          "lines": 3,
+          "visible": true
+        }
+      ],
+      "keyboard": [
+        {
+          "key": "Enter",
+          "scroll": [
+            0,
+            0
+          ],
+          "focus": true,
+          "animated": false
+        },
+        {
+          "key": "Space",
+          "scroll": [
+            0,
+            398
+          ],
+          "focus": true,
+          "animated": false
+        }
+      ],
+      "ax": [
+        {
+          "name": "Destacar impacto à vista",
+          "pressed": "false"
+        },
+        {
+          "name": "Destacar pagamento após 30 dias",
+          "pressed": "true"
+        }
+      ],
+      "axe": {
+        "version": "4.11.1",
+        "violations": [],
+        "incomplete": [],
+        "passes": 43
+      },
+      "journey": null
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "ctaBottom": 296.875,
+      "fold": {
+        "left": 33.75,
+        "top": 252.875,
+        "right": 206.9375,
+        "bottom": 296.875,
+        "width": 844,
+        "height": 390,
+        "scrollY": 0,
+        "clientWidth": 844,
+        "scrollWidth": 844,
+        "clickable": true,
+        "pointerOpenedDemo": true
+      },
+      "facts": [
+        {
+          "text": "R$ 31.200",
+          "box": [
+            731.25,
+            188.359375,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "−R$ 8.800",
+          "box": [
+            732.25,
+            226.734375,
+            78,
+            24
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "R$ 31.200",
+          "box": [
+            731.25,
+            316.296875,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "R$ 11.200",
+          "box": [
+            731.25,
+            355.671875,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "Neste exemplo, o menor saldo ocorre em 28/11.",
+          "box": [
+            443.09375,
+            397.25,
+            367.15625,
+            21.609375
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "Na compra a prazo, ainda ficam R$ 40 mil a pagar.",
+          "box": [
+            443.09375,
+            483.09375,
+            367.15625,
+            24
+          ],
+          "lines": 4,
+          "visible": true
+        },
+        {
+          "text": "A prazo e sem comprar têm o mesmo menor saldo em 30 dias neste exemplo. Isso não significa que a compra a prazo esteja paga.",
+          "box": [
+            443.09375,
+            565.875,
+            367.15625,
+            64.828125
+          ],
+          "lines": 3,
+          "visible": true
+        }
+      ],
+      "keyboard": [
+        {
+          "key": "Enter",
+          "scroll": [
+            0,
+            0
+          ],
+          "focus": true,
+          "animated": false
+        },
+        {
+          "key": "Space",
+          "scroll": [
+            0,
+            339
+          ],
+          "focus": true,
+          "animated": false
+        }
+      ],
+      "ax": [
+        {
+          "name": "Destacar impacto à vista",
+          "pressed": "false"
+        },
+        {
+          "name": "Destacar pagamento após 30 dias",
+          "pressed": "true"
+        }
+      ],
+      "axe": {
+        "version": "4.11.1",
+        "violations": [],
+        "incomplete": [],
+        "passes": 43
+      },
+      "journey": null
+    },
+    {
+      "width": 767,
+      "height": 320,
+      "ctaBottom": 304.03125,
+      "fold": {
+        "left": 30.671875,
+        "top": 260.03125,
+        "right": 203.859375,
+        "bottom": 304.03125,
+        "width": 767,
+        "height": 320,
+        "scrollY": 0,
+        "clientWidth": 767,
+        "scrollWidth": 767,
+        "clickable": true
+      },
+      "facts": [
+        {
+          "text": "R$ 31.200",
+          "box": [
+            657.328125,
+            473.125,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "−R$ 8.800",
+          "box": [
+            658.328125,
+            511.5,
+            78,
+            24
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "R$ 31.200",
+          "box": [
+            657.328125,
+            601.0625,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "R$ 11.200",
+          "box": [
+            657.328125,
+            640.4375,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "Neste exemplo, o menor saldo ocorre em 28/11.",
+          "box": [
+            30.671875,
+            682.015625,
+            540,
+            21.609375
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "Na compra a prazo, ainda ficam R$ 40 mil a pagar.",
+          "box": [
+            30.671875,
+            767.859375,
+            600,
+            24
+          ],
+          "lines": 4,
+          "visible": true
+        },
+        {
+          "text": "A prazo e sem comprar têm o mesmo menor saldo em 30 dias neste exemplo. Isso não significa que a compra a prazo esteja paga.",
+          "box": [
+            30.671875,
+            850.640625,
+            540,
+            43.21875
+          ],
+          "lines": 2,
+          "visible": true
+        }
+      ],
+      "keyboard": [
+        {
+          "key": "Enter",
+          "scroll": [
+            0,
+            403
+          ],
+          "focus": true,
+          "animated": false
+        },
+        {
+          "key": "Space",
+          "scroll": [
+            0,
+            659
+          ],
+          "focus": true,
+          "animated": false
+        }
+      ],
+      "ax": [
+        {
+          "name": "Destacar impacto à vista",
+          "pressed": "false"
+        },
+        {
+          "name": "Destacar pagamento após 30 dias",
+          "pressed": "true"
+        }
+      ],
+      "axe": {
+        "version": "4.11.1",
+        "violations": [],
+        "incomplete": [],
+        "passes": 43
+      },
+      "journey": null
+    },
+    {
+      "width": 768,
+      "height": 320,
+      "ctaBottom": 294.71875,
+      "fold": {
+        "left": 30.71875,
+        "top": 250.71875,
+        "right": 203.90625,
+        "bottom": 294.71875,
+        "width": 768,
+        "height": 320,
+        "scrollY": 0,
+        "clientWidth": 768,
+        "scrollWidth": 768,
+        "clickable": true
+      },
+      "facts": [
+        {
+          "text": "R$ 31.200",
+          "box": [
+            658.28125,
+            188.359375,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "−R$ 8.800",
+          "box": [
+            659.28125,
+            226.734375,
+            78,
+            24
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "R$ 31.200",
+          "box": [
+            658.28125,
+            316.296875,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "R$ 11.200",
+          "box": [
+            658.28125,
+            355.671875,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "Neste exemplo, o menor saldo ocorre em 28/11.",
+          "box": [
+            403.1875,
+            397.25,
+            334.09375,
+            21.609375
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "Na compra a prazo, ainda ficam R$ 40 mil a pagar.",
+          "box": [
+            403.1875,
+            483.09375,
+            334.09375,
+            48
+          ],
+          "lines": 5,
+          "visible": true
+        },
+        {
+          "text": "A prazo e sem comprar têm o mesmo menor saldo em 30 dias neste exemplo. Isso não significa que a compra a prazo esteja paga.",
+          "box": [
+            403.1875,
+            589.875,
+            334.09375,
+            64.828125
+          ],
+          "lines": 3,
+          "visible": true
+        }
+      ],
+      "keyboard": [
+        {
+          "key": "Enter",
+          "scroll": [
+            0,
+            37
+          ],
+          "focus": true,
+          "animated": false
+        },
+        {
+          "key": "Space",
+          "scroll": [
+            0,
+            398
+          ],
+          "focus": true,
+          "animated": false
+        }
+      ],
+      "ax": [
+        {
+          "name": "Destacar impacto à vista",
+          "pressed": "false"
+        },
+        {
+          "name": "Destacar pagamento após 30 dias",
+          "pressed": "true"
+        }
+      ],
+      "axe": {
+        "version": "4.11.1",
+        "violations": [],
+        "incomplete": [],
+        "passes": 43
+      },
+      "journey": {
+        "path": "Ver demonstração → Início → Simulação → Comparativo → Voltar",
+        "parentContentDocumentNull": true,
+        "returnedFocus": true,
+        "axe": {
+          "version": "4.11.1",
+          "violations": [],
+          "incomplete": [],
+          "passes": 40
+        }
+      }
+    },
+    {
+      "width": 320,
+      "height": 640,
+      "ctaBottom": 322.78125,
+      "fold": {
+        "left": 16,
+        "top": 278.78125,
+        "right": 189.1875,
+        "bottom": 322.78125,
+        "width": 320,
+        "height": 640,
+        "scrollY": 0,
+        "clientWidth": 320,
+        "scrollWidth": 320,
+        "clickable": true
+      },
+      "facts": [
+        {
+          "text": "R$ 31.200",
+          "box": [
+            225,
+            556.0625,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "−R$ 8.800",
+          "box": [
+            226,
+            618.4375,
+            78,
+            24
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "R$ 31.200",
+          "box": [
+            225,
+            711.75,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "R$ 11.200",
+          "box": [
+            225,
+            751.125,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "Neste exemplo, o menor saldo ocorre em 28/11.",
+          "box": [
+            16,
+            792.703125,
+            288,
+            43.21875
+          ],
+          "lines": 2,
+          "visible": true
+        },
+        {
+          "text": "Na compra a prazo, ainda ficam R$ 40 mil a pagar.",
+          "box": [
+            16,
+            900.15625,
+            288,
+            48
+          ],
+          "lines": 4,
+          "visible": true
+        },
+        {
+          "text": "A prazo e sem comprar têm o mesmo menor saldo em 30 dias neste exemplo. Isso não significa que a compra a prazo esteja paga.",
+          "box": [
+            16,
+            1006.9375,
+            288,
+            86.4375
+          ],
+          "lines": 4,
+          "visible": true
+        }
+      ],
+      "keyboard": [
+        {
+          "key": "Enter",
+          "scroll": [
+            0,
+            352
+          ],
+          "focus": true,
+          "animated": false
+        },
+        {
+          "key": "Space",
+          "scroll": [
+            0,
+            373
+          ],
+          "focus": true,
+          "animated": false
+        }
+      ],
+      "ax": [
+        {
+          "name": "Destacar impacto à vista",
+          "pressed": "false"
+        },
+        {
+          "name": "Destacar pagamento após 30 dias",
+          "pressed": "true"
+        }
+      ],
+      "axe": {
+        "version": "4.11.1",
+        "violations": [],
+        "incomplete": [],
+        "passes": 43
+      },
+      "journey": {
+        "path": "Ver demonstração → Início → Simulação → Comparativo → Voltar",
+        "parentContentDocumentNull": true,
+        "returnedFocus": true,
+        "axe": {
+          "version": "4.11.1",
+          "violations": [],
+          "incomplete": [],
+          "passes": 40
+        }
+      }
+    },
+    {
+      "width": 320,
+      "height": 360,
+      "ctaBottom": 322.78125,
+      "fold": {
+        "left": 16,
+        "top": 278.78125,
+        "right": 189.1875,
+        "bottom": 322.78125,
+        "width": 320,
+        "height": 360,
+        "scrollY": 0,
+        "clientWidth": 320,
+        "scrollWidth": 320,
+        "clickable": true
+      },
+      "facts": [
+        {
+          "text": "R$ 31.200",
+          "box": [
+            225,
+            556.0625,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "−R$ 8.800",
+          "box": [
+            226,
+            618.4375,
+            78,
+            24
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "R$ 31.200",
+          "box": [
+            225,
+            711.75,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "R$ 11.200",
+          "box": [
+            225,
+            751.125,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "Neste exemplo, o menor saldo ocorre em 28/11.",
+          "box": [
+            16,
+            792.703125,
+            288,
+            43.21875
+          ],
+          "lines": 2,
+          "visible": true
+        },
+        {
+          "text": "Na compra a prazo, ainda ficam R$ 40 mil a pagar.",
+          "box": [
+            16,
+            900.15625,
+            288,
+            48
+          ],
+          "lines": 4,
+          "visible": true
+        },
+        {
+          "text": "A prazo e sem comprar têm o mesmo menor saldo em 30 dias neste exemplo. Isso não significa que a compra a prazo esteja paga.",
+          "box": [
+            16,
+            1006.9375,
+            288,
+            86.4375
+          ],
+          "lines": 4,
+          "visible": true
+        }
+      ],
+      "keyboard": [
+        {
+          "key": "Enter",
+          "scroll": [
+            0,
+            492
+          ],
+          "focus": true,
+          "animated": false
+        },
+        {
+          "key": "Space",
+          "scroll": [
+            0,
+            795
+          ],
+          "focus": true,
+          "animated": false
+        }
+      ],
+      "ax": [
+        {
+          "name": "Destacar impacto à vista",
+          "pressed": "false"
+        },
+        {
+          "name": "Destacar pagamento após 30 dias",
+          "pressed": "true"
+        }
+      ],
+      "axe": {
+        "version": "4.11.1",
+        "violations": [],
+        "incomplete": [],
+        "passes": 43
+      },
+      "journey": null
+    },
+    {
+      "width": 640,
+      "height": 320,
+      "ctaBottom": 289.21875,
+      "fold": {
+        "left": 25.59375,
+        "top": 245.21875,
+        "right": 198.78125,
+        "bottom": 289.21875,
+        "width": 640,
+        "height": 320,
+        "scrollY": 0,
+        "clientWidth": 640,
+        "scrollWidth": 640,
+        "clickable": true
+      },
+      "facts": [
+        {
+          "text": "R$ 31.200",
+          "box": [
+            535.40625,
+            451.96875,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "−R$ 8.800",
+          "box": [
+            536.40625,
+            490.34375,
+            78,
+            24
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "R$ 31.200",
+          "box": [
+            535.40625,
+            579.90625,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "R$ 11.200",
+          "box": [
+            535.40625,
+            619.28125,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "Neste exemplo, o menor saldo ocorre em 28/11.",
+          "box": [
+            25.59375,
+            660.859375,
+            540,
+            21.609375
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "Na compra a prazo, ainda ficam R$ 40 mil a pagar.",
+          "box": [
+            25.59375,
+            746.703125,
+            588.8125,
+            24
+          ],
+          "lines": 4,
+          "visible": true
+        },
+        {
+          "text": "A prazo e sem comprar têm o mesmo menor saldo em 30 dias neste exemplo. Isso não significa que a compra a prazo esteja paga.",
+          "box": [
+            25.59375,
+            829.484375,
+            540,
+            43.21875
+          ],
+          "lines": 2,
+          "visible": true
+        }
+      ],
+      "keyboard": [
+        {
+          "key": "Enter",
+          "scroll": [
+            0,
+            382
+          ],
+          "focus": true,
+          "animated": false
+        },
+        {
+          "key": "Space",
+          "scroll": [
+            0,
+            638
+          ],
+          "focus": true,
+          "animated": false
+        }
+      ],
+      "ax": [
+        {
+          "name": "Destacar impacto à vista",
+          "pressed": "false"
+        },
+        {
+          "name": "Destacar pagamento após 30 dias",
+          "pressed": "true"
+        }
+      ],
+      "axe": {
+        "version": "4.11.1",
+        "violations": [],
+        "incomplete": [],
+        "passes": 43
+      },
+      "journey": null
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "ctaBottom": 286.71875,
+      "fold": {
+        "left": 16,
+        "top": 242.71875,
+        "right": 189.1875,
+        "bottom": 286.71875,
+        "width": 390,
+        "height": 844,
+        "scrollY": 0,
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "clickable": true
+      },
+      "facts": [
+        {
+          "text": "R$ 31.200",
+          "box": [
+            295,
+            445.46875,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "−R$ 8.800",
+          "box": [
+            296,
+            483.84375,
+            78,
+            24
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "R$ 31.200",
+          "box": [
+            295,
+            573.40625,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "R$ 11.200",
+          "box": [
+            295,
+            612.78125,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "Neste exemplo, o menor saldo ocorre em 28/11.",
+          "box": [
+            16,
+            654.359375,
+            358,
+            21.609375
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "Na compra a prazo, ainda ficam R$ 40 mil a pagar.",
+          "box": [
+            16,
+            740.203125,
+            358,
+            48
+          ],
+          "lines": 5,
+          "visible": true
+        },
+        {
+          "text": "A prazo e sem comprar têm o mesmo menor saldo em 30 dias neste exemplo. Isso não significa que a compra a prazo esteja paga.",
+          "box": [
+            16,
+            846.984375,
+            358,
+            64.828125
+          ],
+          "lines": 3,
+          "visible": true
+        }
+      ],
+      "keyboard": [
+        {
+          "key": "Enter",
+          "scroll": [
+            0,
+            0
+          ],
+          "focus": true,
+          "animated": false
+        },
+        {
+          "key": "Space",
+          "scroll": [
+            0,
+            9
+          ],
+          "focus": true,
+          "animated": false
+        }
+      ],
+      "ax": [
+        {
+          "name": "Destacar impacto à vista",
+          "pressed": "false"
+        },
+        {
+          "name": "Destacar pagamento após 30 dias",
+          "pressed": "true"
+        }
+      ],
+      "axe": {
+        "version": "4.11.1",
+        "violations": [],
+        "incomplete": [],
+        "passes": 43
+      },
+      "journey": null
+    },
+    {
+      "width": 768,
+      "height": 900,
+      "ctaBottom": 382.96875,
+      "fold": {
+        "left": 30.71875,
+        "top": 338.96875,
+        "right": 203.90625,
+        "bottom": 382.96875,
+        "width": 768,
+        "height": 900,
+        "scrollY": 0,
+        "clientWidth": 768,
+        "scrollWidth": 768,
+        "clickable": true
+      },
+      "facts": [
+        {
+          "text": "R$ 31.200",
+          "box": [
+            658.28125,
+            214.4375,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "−R$ 8.800",
+          "box": [
+            659.28125,
+            252.8125,
+            78,
+            24
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "R$ 31.200",
+          "box": [
+            658.28125,
+            342.375,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "R$ 11.200",
+          "box": [
+            658.28125,
+            381.75,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "Neste exemplo, o menor saldo ocorre em 28/11.",
+          "box": [
+            403.1875,
+            423.328125,
+            334.09375,
+            21.609375
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "Na compra a prazo, ainda ficam R$ 40 mil a pagar.",
+          "box": [
+            403.1875,
+            509.171875,
+            334.09375,
+            48
+          ],
+          "lines": 5,
+          "visible": true
+        },
+        {
+          "text": "A prazo e sem comprar têm o mesmo menor saldo em 30 dias neste exemplo. Isso não significa que a compra a prazo esteja paga.",
+          "box": [
+            403.1875,
+            615.953125,
+            334.09375,
+            64.828125
+          ],
+          "lines": 3,
+          "visible": true
+        }
+      ],
+      "keyboard": [
+        {
+          "key": "Enter",
+          "scroll": [
+            0,
+            0
+          ],
+          "focus": true,
+          "animated": false
+        },
+        {
+          "key": "Space",
+          "scroll": [
+            0,
+            0
+          ],
+          "focus": true,
+          "animated": false
+        }
+      ],
+      "ax": [
+        {
+          "name": "Destacar impacto à vista",
+          "pressed": "false"
+        },
+        {
+          "name": "Destacar pagamento após 30 dias",
+          "pressed": "true"
+        }
+      ],
+      "axe": {
+        "version": "4.11.1",
+        "violations": [],
+        "incomplete": [],
+        "passes": 43
+      },
+      "journey": {
+        "path": "Ver demonstração → Início → Simulação → Comparativo → Voltar",
+        "parentContentDocumentNull": true,
+        "returnedFocus": true,
+        "axe": {
+          "version": "4.11.1",
+          "violations": [],
+          "incomplete": [],
+          "passes": 40
+        }
+      }
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "ctaBottom": 555.5625,
+      "fold": {
+        "left": 160,
+        "top": 511.5625,
+        "right": 333.1875,
+        "bottom": 555.5625,
+        "width": 1440,
+        "height": 900,
+        "scrollY": 0,
+        "clientWidth": 1440,
+        "scrollWidth": 1440,
+        "clickable": true
+      },
+      "facts": [
+        {
+          "text": "R$ 31.200",
+          "box": [
+            1201,
+            273.25,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "−R$ 8.800",
+          "box": [
+            1202,
+            311.625,
+            78,
+            24
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "R$ 31.200",
+          "box": [
+            1201,
+            401.1875,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "R$ 11.200",
+          "box": [
+            1201,
+            440.5625,
+            79,
+            22
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "Neste exemplo, o menor saldo ocorre em 28/11.",
+          "box": [
+            756,
+            482.140625,
+            524,
+            21.609375
+          ],
+          "lines": 1,
+          "visible": true
+        },
+        {
+          "text": "Na compra a prazo, ainda ficam R$ 40 mil a pagar.",
+          "box": [
+            756,
+            567.984375,
+            524,
+            24
+          ],
+          "lines": 4,
+          "visible": true
+        },
+        {
+          "text": "A prazo e sem comprar têm o mesmo menor saldo em 30 dias neste exemplo. Isso não significa que a compra a prazo esteja paga.",
+          "box": [
+            756,
+            650.765625,
+            524,
+            43.21875
+          ],
+          "lines": 2,
+          "visible": true
+        }
+      ],
+      "keyboard": [
+        {
+          "key": "Enter",
+          "scroll": [
+            0,
+            0
+          ],
+          "focus": true,
+          "animated": false
+        },
+        {
+          "key": "Space",
+          "scroll": [
+            0,
+            0
+          ],
+          "focus": true,
+          "animated": false
+        }
+      ],
+      "ax": [
+        {
+          "name": "Destacar impacto à vista",
+          "pressed": "false"
+        },
+        {
+          "name": "Destacar pagamento após 30 dias",
+          "pressed": "true"
+        }
+      ],
+      "axe": {
+        "version": "4.11.1",
+        "violations": [],
+        "incomplete": [],
+        "passes": 43
+      },
+      "journey": {
+        "path": "Ver demonstração → Início → Simulação → Comparativo → Voltar",
+        "parentContentDocumentNull": true,
+        "returnedFocus": true,
+        "axe": {
+          "version": "4.11.1",
+          "violations": [],
+          "incomplete": [],
+          "passes": 45
+        }
+      }
+    }
+  ],
+  "captures": [
+    {
+      "name": "landing-800x320",
+      "viewport": {
+        "width": 800,
+        "height": 320
+      },
+      "sha256": "4984e5d5adaf8a089457d28ccf85bb89db718e67d071974e573a5d5ae8ab04b0"
+    },
+    {
+      "name": "landing-844x390",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "sha256": "8f895526bb24643af9221524e5da52a14d60d2631e473a3550e81916053e324a"
+    },
+    {
+      "name": "landing-767x320",
+      "viewport": {
+        "width": 767,
+        "height": 320
+      },
+      "sha256": "0c828014249aa11313a89d8b344ea3c9206356c1481799718f4f6b52f2c76b11"
+    },
+    {
+      "name": "landing-768x320",
+      "viewport": {
+        "width": 768,
+        "height": 320
+      },
+      "sha256": "33175dda8cf952d6b4be77b8d79c9e6a8faa5de0d7d844699959d2892b17820b"
+    },
+    {
+      "name": "landing-320x640",
+      "viewport": {
+        "width": 320,
+        "height": 640
+      },
+      "sha256": "f48a7d8946e43ec2105a6957c52fd3b80d58df1805a71cdbab72e7fa5479c5a6"
+    },
+    {
+      "name": "landing-320x360",
+      "viewport": {
+        "width": 320,
+        "height": 360
+      },
+      "sha256": "93a93df0d145e36e890ff1477812c34f0b986a7931b74ee0bba8e6683fe71eaa"
+    },
+    {
+      "name": "landing-640x320",
+      "viewport": {
+        "width": 640,
+        "height": 320
+      },
+      "sha256": "08968e0d5ad40c07bfe7fab5ced39716fd2152c08691ceaa7da63f3649aa37d7"
+    },
+    {
+      "name": "landing-390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "6a05ad9e87b8a331ded9b7dd2333279c9d7e5dda13ee5e50fbbe51feda2fd30a"
+    },
+    {
+      "name": "landing-768x900",
+      "viewport": {
+        "width": 768,
+        "height": 900
+      },
+      "sha256": "96c7cf4825e54d5bd096a0522fb09711086dd243e82315016e353bb139c9b3cd"
+    },
+    {
+      "name": "landing-1440x900",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "0d7b6a1e7da63cce4316532f90c1d10d4043c8f9e741b50970afa7318be35c8d"
+    },
+    {
+      "name": "cash-live-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "ab0187179eb050012c98d9ff189b493e2bbcc31b362b662e8f95b99985395293"
+    },
+    {
+      "name": "future-live-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "4b974ce63a22ad5baa376a695a9c8c05f3dcdd885fd5dcbf8ac23e3ca7e00565"
+    },
+    {
+      "name": "future-reduced-1440",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "471275e672d77d278313690ad9bbfcf1fcbfbda848caf9634c44e55bbbeefd9d"
+    },
+    {
+      "name": "local-0-320x360",
+      "viewport": {
+        "width": 320,
+        "height": 360
+      },
+      "sha256": "c7ef1e418ef6d12a173320b24289ae6b197524daf58b44e88a7a499587fd2aa8"
+    },
+    {
+      "name": "local-1-320x360",
+      "viewport": {
+        "width": 320,
+        "height": 360
+      },
+      "sha256": "46fa989c90bb21fb9a5b9857dfc687f72f952193ef9da1f5a4a2e8835eb5d1c6"
+    },
+    {
+      "name": "clipped-cash-320x360",
+      "viewport": {
+        "width": 320,
+        "height": 360
+      },
+      "sha256": "6cefe86075f57d132e4267d5e48de6570cbaf4705c0a08bb876a8855f2b5fcc0"
+    },
+    {
+      "name": "partial-control-cash-320x360",
+      "viewport": {
+        "width": 320,
+        "height": 360
+      },
+      "sha256": "75d19a4afee4ad14b08b72e6dd2c3487b52c0853109f3680dc6be26289f66b81"
+    }
+  ],
+  "mouse": {
+    "i": 0,
+    "clipped": false,
+    "partial": false,
+    "touch": false,
+    "rect": {
+      "x": 1102.5625,
+      "y": 340.8125,
+      "width": 177.4375,
+      "height": 44
+    },
+    "data": {
+      "x": 1202,
+      "y": 311.625,
+      "width": 78,
+      "height": 24
+    },
+    "other": {
+      "x": 756,
+      "y": 567.984375,
+      "width": 524,
+      "height": 24
+    },
+    "scroll": [
+      0,
+      0
+    ],
+    "animations": [
+      {
+        "fact": "cash",
+        "duration": 200
+      }
+    ],
+    "frame": 0.344361
+  },
+  "future": {
+    "i": 1,
+    "clipped": false,
+    "partial": false,
+    "touch": false,
+    "rect": {
+      "x": 756,
+      "y": 597.171875,
+      "width": 235.4375,
+      "height": 44
+    },
+    "data": {
+      "x": 756,
+      "y": 567.984375,
+      "width": 524,
+      "height": 24
+    },
+    "other": {
+      "x": 1202,
+      "y": 311.625,
+      "width": 78,
+      "height": 24
+    },
+    "scroll": [
+      0,
+      0
+    ],
+    "animations": [
+      {
+        "fact": "future",
+        "duration": 200
+      }
+    ],
+    "frame": 0.344536
+  },
+  "touch": [
+    {
+      "width": 320,
+      "height": 360,
+      "i": 0,
+      "clipped": false,
+      "partial": false,
+      "touch": true,
+      "rect": {
+        "x": 127.875,
+        "y": 304.625,
+        "width": 176.125,
+        "height": 47.75
+      },
+      "data": {
+        "x": 226,
+        "y": 275.4375,
+        "width": 78,
+        "height": 24
+      },
+      "other": {
+        "x": 16,
+        "y": 557.15625,
+        "width": 288,
+        "height": 48
+      },
+      "scroll": [
+        0,
+        343
+      ],
+      "animations": [
+        {
+          "fact": "cash",
+          "duration": 200
+        }
+      ],
+      "frame": 0.344419
+    },
+    {
+      "width": 320,
+      "height": 360,
+      "i": 1,
+      "clipped": false,
+      "partial": false,
+      "touch": true,
+      "rect": {
+        "x": 16,
+        "y": 99.34375,
+        "width": 235.4375,
+        "height": 44
+      },
+      "data": {
+        "x": 16,
+        "y": 46.15625,
+        "width": 288,
+        "height": 48
+      },
+      "other": {
+        "x": 226,
+        "y": -235.5625,
+        "width": 78,
+        "height": 24
+      },
+      "scroll": [
+        0,
+        854
+      ],
+      "animations": [
+        {
+          "fact": "future",
+          "duration": 200
+        }
+      ],
+      "frame": 0.344478
+    },
+    {
+      "width": 320,
+      "height": 360,
+      "i": 0,
+      "clipped": true,
+      "partial": false,
+      "touch": true,
+      "rect": {
+        "x": 127.875,
+        "y": -8.375,
+        "width": 176.125,
+        "height": 47.75
+      },
+      "data": {
+        "x": 226,
+        "y": -37.5625,
+        "width": 78,
+        "height": 24
+      },
+      "other": {
+        "x": 16,
+        "y": 244.15625,
+        "width": 288,
+        "height": 48
+      },
+      "scroll": [
+        0,
+        656
+      ],
+      "animations": [],
+      "frame": null
+    },
+    {
+      "width": 320,
+      "height": 640,
+      "i": 0,
+      "clipped": false,
+      "partial": false,
+      "touch": true,
+      "rect": {
+        "x": 127.875,
+        "y": 584.625,
+        "width": 176.125,
+        "height": 47.75
+      },
+      "data": {
+        "x": 226,
+        "y": 555.4375,
+        "width": 78,
+        "height": 24
+      },
+      "other": {
+        "x": 16,
+        "y": 837.15625,
+        "width": 288,
+        "height": 48
+      },
+      "scroll": [
+        0,
+        63
+      ],
+      "animations": [
+        {
+          "fact": "cash",
+          "duration": 200
+        }
+      ],
+      "frame": 0.344478
+    },
+    {
+      "width": 320,
+      "height": 640,
+      "i": 1,
+      "clipped": false,
+      "partial": false,
+      "touch": true,
+      "rect": {
+        "x": 16,
+        "y": 99.34375,
+        "width": 235.4375,
+        "height": 44
+      },
+      "data": {
+        "x": 16,
+        "y": 46.15625,
+        "width": 288,
+        "height": 48
+      },
+      "other": {
+        "x": 226,
+        "y": -235.5625,
+        "width": 78,
+        "height": 24
+      },
+      "scroll": [
+        0,
+        854
+      ],
+      "animations": [
+        {
+          "fact": "future",
+          "duration": 200
+        }
+      ],
+      "frame": 0.344478
+    },
+    {
+      "width": 320,
+      "height": 640,
+      "i": 0,
+      "clipped": true,
+      "partial": false,
+      "touch": true,
+      "rect": {
+        "x": 127.875,
+        "y": -8.375,
+        "width": 176.125,
+        "height": 47.75
+      },
+      "data": {
+        "x": 226,
+        "y": -37.5625,
+        "width": 78,
+        "height": 24
+      },
+      "other": {
+        "x": 16,
+        "y": 244.15625,
+        "width": 288,
+        "height": 48
+      },
+      "scroll": [
+        0,
+        656
+      ],
+      "animations": [],
+      "frame": null
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "i": 0,
+      "clipped": false,
+      "partial": false,
+      "touch": true,
+      "rect": {
+        "x": 196.5625,
+        "y": 513.03125,
+        "width": 177.4375,
+        "height": 44
+      },
+      "data": {
+        "x": 296,
+        "y": 483.84375,
+        "width": 78,
+        "height": 24
+      },
+      "other": {
+        "x": 16,
+        "y": 740.203125,
+        "width": 358,
+        "height": 48
+      },
+      "scroll": [
+        0,
+        0
+      ],
+      "animations": [
+        {
+          "fact": "cash",
+          "duration": 200
+        }
+      ],
+      "frame": 0.344566
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "i": 1,
+      "clipped": false,
+      "partial": false,
+      "touch": true,
+      "rect": {
+        "x": 16,
+        "y": 99.390625,
+        "width": 235.4375,
+        "height": 44
+      },
+      "data": {
+        "x": 16,
+        "y": 46.203125,
+        "width": 358,
+        "height": 48
+      },
+      "other": {
+        "x": 296,
+        "y": -210.15625,
+        "width": 78,
+        "height": 24
+      },
+      "scroll": [
+        0,
+        694
+      ],
+      "animations": [
+        {
+          "fact": "future",
+          "duration": 200
+        }
+      ],
+      "frame": 0.344419
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "i": 0,
+      "clipped": true,
+      "partial": false,
+      "touch": true,
+      "rect": {
+        "x": 196.5625,
+        "y": -7.96875,
+        "width": 177.4375,
+        "height": 44
+      },
+      "data": {
+        "x": 296,
+        "y": -37.15625,
+        "width": 78,
+        "height": 24
+      },
+      "other": {
+        "x": 16,
+        "y": 219.203125,
+        "width": 358,
+        "height": 48
+      },
+      "scroll": [
+        0,
+        521
+      ],
+      "animations": [],
+      "frame": null
+    },
+    {
+      "width": 640,
+      "height": 320,
+      "i": 0,
+      "clipped": false,
+      "partial": false,
+      "touch": true,
+      "rect": {
+        "x": 436.96875,
+        "y": 267.53125,
+        "width": 177.4375,
+        "height": 44
+      },
+      "data": {
+        "x": 536.40625,
+        "y": 238.34375,
+        "width": 78,
+        "height": 24
+      },
+      "other": {
+        "x": 25.59375,
+        "y": 494.703125,
+        "width": 588.8125,
+        "height": 24
+      },
+      "scroll": [
+        0,
+        252
+      ],
+      "animations": [
+        {
+          "fact": "cash",
+          "duration": 200
+        }
+      ],
+      "frame": 0.34439
+    },
+    {
+      "width": 640,
+      "height": 320,
+      "i": 1,
+      "clipped": false,
+      "partial": false,
+      "touch": true,
+      "rect": {
+        "x": 25.59375,
+        "y": 74.890625,
+        "width": 235.4375,
+        "height": 44
+      },
+      "data": {
+        "x": 25.59375,
+        "y": 45.703125,
+        "width": 588.8125,
+        "height": 24
+      },
+      "other": {
+        "x": 536.40625,
+        "y": -210.65625,
+        "width": 78,
+        "height": 24
+      },
+      "scroll": [
+        0,
+        701
+      ],
+      "animations": [
+        {
+          "fact": "future",
+          "duration": 200
+        }
+      ],
+      "frame": 0.344419
+    },
+    {
+      "width": 640,
+      "height": 320,
+      "i": 0,
+      "clipped": true,
+      "partial": false,
+      "touch": true,
+      "rect": {
+        "x": 436.96875,
+        "y": -8.46875,
+        "width": 177.4375,
+        "height": 44
+      },
+      "data": {
+        "x": 536.40625,
+        "y": -37.65625,
+        "width": 78,
+        "height": 24
+      },
+      "other": {
+        "x": 25.59375,
+        "y": 218.703125,
+        "width": 588.8125,
+        "height": 24
+      },
+      "scroll": [
+        0,
+        528
+      ],
+      "animations": [],
+      "frame": null
+    },
+    {
+      "width": 320,
+      "height": 360,
+      "i": 0,
+      "clipped": false,
+      "partial": true,
+      "touch": true,
+      "rect": {
+        "x": 127.875,
+        "y": 324.625,
+        "width": 176.125,
+        "height": 47.75
+      },
+      "data": {
+        "x": 226,
+        "y": 295.4375,
+        "width": 78,
+        "height": 24
+      },
+      "other": {
+        "x": 16,
+        "y": 577.15625,
+        "width": 288,
+        "height": 48
+      },
+      "scroll": [
+        0,
+        323
+      ],
+      "animations": [
+        {
+          "fact": "cash",
+          "duration": 200
+        }
+      ],
+      "frame": 0.344332
+    }
+  ],
+  "reducedMotion": {
+    "changedDuringPlayback": true,
+    "initial": true
+  },
+  "enhancementWithheld": {
+    "factsPreserved": true,
+    "launcherOperational": true
+  },
+  "requests": [],
+  "errors": []
+}
