@@ -1,0 +1,13 @@
+{
+  "status": "ready",
+  "encoding": "utf-8",
+  "batch": {"version":"v0","source":"manual","baseDate":"2024-02-29","responsible":"Pessoa Sintética","scope":{"types":["CONTA","TITULO","COMPROMISSO"],"accounts":["C001"]}},
+  "issues": [],
+  "rows": [
+    {"line":1,"kind":"LOTE","state":"aceito","reason":"ok"},
+    {"line":2,"kind":"CONTA","state":"aceito","reason":"ok","value":{"id":"C001","name":"Caixa; \"laboratório\"\nSintético","balanceCents":-1234,"balanceDate":"2024-02-29"}},
+    {"line":4,"kind":"TITULO","state":"aceito","reason":"ok","value":{"direction":"P","id":"T001","installment":"01","dueDate":"2024-03-01","originalCents":12050,"openCents":2005,"accountId":"C001","expectedDate":"2024-03-04","orderId":"PED1","category":"folha"}},
+    {"line":5,"kind":"TITULO","state":"aceito","reason":"ok","value":{"direction":"R","id":"T001","installment":"01","dueDate":"2024-03-05","originalCents":2000,"openCents":0,"accountId":null,"expectedDate":null,"orderId":null,"category":null}},
+    {"line":6,"kind":"COMPROMISSO","state":"aceito","reason":"ok","value":{"id":"PED1","originalCents":20050,"cancelledCents":2000,"schedule":[{"date":"2024-03-05","amountCents":8025},{"date":"2024-03-06","amountCents":10025}]}}
+  ]
+}
