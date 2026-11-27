@@ -69,6 +69,7 @@ export type Projection = {
 };
 
 const rules = '1.1';
+export { rules as projectionRulesVersion };
 const dayMilliseconds = 86_400_000;
 const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
 
