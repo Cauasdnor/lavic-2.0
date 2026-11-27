@@ -12,21 +12,22 @@ type Batch = {
   version: 'v0'; source: string; baseDate: string; responsible: string;
   scope: { types: DataKind[]; accounts: string[] };
 };
-type Account = { id: string; name: string; balanceCents: number; balanceDate: string };
-type Title = {
+export type Account = { id: string; name: string; balanceCents: number; balanceDate: string };
+export type Title = {
   direction: 'P' | 'R'; id: string; installment: string; dueDate: string;
   originalCents: number; openCents: number; accountId: string | null;
   expectedDate: string | null; orderId: string | null; category: string | null;
 };
-type Commitment = {
+export type Commitment = {
   id: string; originalCents: number; cancelledCents: number | null;
   schedule: { date: string; amountCents: number }[];
 };
-type Row = { line: number; state: State; reason: string } & (
+export type RowIdentity = ['TITULO', Title['direction'], string, string] | ['CONTA' | 'COMPROMISSO', string];
+type Row = { line: number; state: State; reason: string; rejectedIdentity?: RowIdentity } & (
   { kind: 'CONTA'; value?: Account } | { kind: 'TITULO'; value?: Title } |
   { kind: 'COMPROMISSO'; value?: Commitment } | { kind: 'LOTE' | null; value?: never });
 type Issue = { line: number | null; reason: string };
-type Preview = { status: 'ready' | 'blocked'; encoding: Encoding; batch: Batch | null; issues: Issue[]; rows: Row[] };
+export type Preview = { status: 'ready' | 'blocked'; encoding: Encoding; batch: Batch | null; issues: Issue[]; rows: Row[] };
 
 type Span = { start: number; end: number; quoted: boolean };
 type Record = { line: number; fields: Span[]; width: number; issue?: 'aspas_invalidas' | 'aspas_abertas' };
@@ -159,16 +160,16 @@ function dataRow(kind: DataKind, line: number, f: string[]): Row {
   return { ...accepted, kind, value: { id, originalCents, cancelledCents, schedule } };
 }
 
-function identity(kind: DataKind, f: string[]): string | null {
+function identity(kind: DataKind, f: string[]): RowIdentity | null {
   if (kind === 'TITULO') {
     const [, direction, id, installment] = f;
     return (direction === 'P' || direction === 'R') && identifier(id) && identifier(installment)
-      ? JSON.stringify([kind, direction, id, installment]) : null;
+      ? [kind, direction, id, installment] : null;
   }
-  return identifier(f[1]) ? JSON.stringify([kind, f[1]]) : null;
+  return identifier(f[1]) ? [kind, f[1]] : null;
 }
 
-export function previewCsv(bytes: Uint8Array, options: { encoding?: Encoding } = {}): Preview {
+export function previewCsv(bytes: Uint8Array, options: { encoding?: Encoding; includeRejectedIdentity?: boolean } = {}): Preview {
   const offset = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf ? 3 : 0;
   const encoding = !offset && options.encoding === 'windows-1252' ? 'windows-1252' : 'utf-8';
   const issues: Issue[] = [];
@@ -187,8 +188,9 @@ export function previewCsv(bytes: Uint8Array, options: { encoding?: Encoding } =
     if (++recordCount > MAX_RECORDS) { issues.push({ line, reason: 'limite_registros' }); break; }
     if (!issue && width === 1 && fields[0].start === fields[0].end) continue;
     let kind: Kind | null = null;
-    const reject = (reason: string, structural = false) => {
-      rows.push({ line, kind, state: 'rejeitado', reason });
+    const reject = (reason: string, structural = false, rejectedIdentity: RowIdentity | null = null) => {
+      rows.push({ line, kind, state: 'rejeitado', reason,
+        ...(options.includeRejectedIdentity && rejectedIdentity ? { rejectedIdentity } : {}) });
       if (structural) issues.push({ line, reason });
     };
     let values: string[];
@@ -227,8 +229,9 @@ export function previewCsv(bytes: Uint8Array, options: { encoding?: Encoding } =
     }
     if (batch && !batch.scope.types.includes(kind)) { reject('tipo_fora_escopo', true); continue; }
     if (batch && kind === 'CONTA' && identifier(f[1]) && !scopeAccounts.has(f[1])) { reject('conta_fora_escopo', true); continue; }
-    const key = identity(kind, f);
-    if (key) {
+    const rowIdentity = identity(kind, f);
+    if (rowIdentity) {
+      const key = JSON.stringify(rowIdentity);
       keys.push({ key, index: rows.length });
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
@@ -236,7 +239,7 @@ export function previewCsv(bytes: Uint8Array, options: { encoding?: Encoding } =
       rows.push(dataRow(kind, line, f));
     } catch (error) {
       if (!(error instanceof InvalidField)) throw error;
-      reject(error.message);
+      reject(error.message, false, rowIdentity);
     }
   }
   if (!sawHeader) issues.push({ line: null, reason: 'lote_ausente' });

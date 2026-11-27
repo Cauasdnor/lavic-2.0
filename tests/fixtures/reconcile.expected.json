@@ -1,0 +1,15 @@
+[
+  [["ERP-sintetico", "CONTA", "A"], "alterado", [2], 2, [2]],
+  [["ERP-sintetico", "CONTA", "B"], "preservado", [3], null, []],
+  [["ERP-sintetico", "TITULO", "P", "igual", "01"], "inalterado", [4], 3, [3]],
+  [["ERP-sintetico", "TITULO", "P", "alterado", "01"], "alterado", [5], 4, [4]],
+  [["ERP-sintetico", "TITULO", "R", "sumiu", "01"], "baixado?", [6], null, []],
+  [["ERP-sintetico", "TITULO", "P", "outra-conta", "01"], "preservado", [7], null, []],
+  [["ERP-sintetico", "TITULO", "P", "sem-conta", "01"], "preservado", [8], null, []],
+  [["ERP-sintetico", "TITULO", "P", "duplicado", "01"], "pendente", [9], null, [6, 7]],
+  [["ERP-sintetico", "TITULO", "P", "pendente", "01"], "pendente", [10], null, [8]],
+  [["ERP-sintetico", "TITULO", "P", "rejeitado", "01"], "pendente", [11], null, [9]],
+  [["ERP-sintetico", "COMPROMISSO", "PED"], "preservado", [12], null, []],
+  [["outro-ERP-sintetico", "TITULO", "P", "novo", "01"], "preservado", [8], null, []],
+  [["ERP-sintetico", "TITULO", "P", "novo", "01"], "novo", [], 5, [5]]
+]
