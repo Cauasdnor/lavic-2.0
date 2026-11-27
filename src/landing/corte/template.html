@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="@@CSP@@">
+<meta name="lavic-source" content="@@SOURCE@@">
+<meta name="description" content="LAVIC: projete o caixa de 30 dias e compare condições de compra antes de repor o estoque.">
+<title>LAVIC — O corte dos 30 dias</title>
+<style>
+@font-face{font-family:Manrope;src:url(data:font/ttf;base64,@@FONT@@) format('truetype');font-weight:200 800;font-display:swap}
+@@LANDING_CSS@@
+</style>
+<!--
+@@FONT_LICENSE@@-->
+</head>
+<body>
+<div id="site">
+  <a class="skip" href="#principal">Pular para o conteúdo</a>
+  <header><div class="wrap top">
+    <a class="brand" href="#principal" aria-label="LAVIC, início">@@MARK@@LAVIC</a>
+    <nav aria-label="Página principal"><a href="#como-funciona">Como funciona</a><a href="#planos">Planos</a><a href="#perguntas">Perguntas</a></nav>
+  </div></header>
+  <main class="wrap" id="principal" tabindex="-1">
+    <section class="hero" aria-labelledby="titulo">
+      <div>
+        <h1 id="titulo">Sua próxima compra cabe no caixa?</h1>
+        <p class="lead">Projete o caixa da sua distribuidora para os próximos 30 dias e compare condições antes de repor o estoque.</p>
+        <div class="actions"><button type="button" class="button" data-demo>Ver demonstração</button><a href="#planos">Ver planos e valores</a></div>
+      </div>
+      <div class="example">
+        <h2>Uma compra de R$ 40 mil</h2>
+        <table>
+          <caption>Menor saldo em 30 dias · exemplo fictício</caption>
+          <thead><tr><th scope="col">Condição</th><th scope="col">Saldo</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Sem comprar</th><td><span class="amount">R$ 31.200</span></td></tr>
+            <tr><th scope="row">À vista</th><td><span class="amount risk" data-fact="cash" id="cash">−R$ 8.800</span><span class="mark" aria-hidden="true"></span><button type="button" class="highlight" data-highlight="cash" aria-controls="cash" aria-pressed="false" hidden>Destacar impacto à vista</button></td></tr>
+            <tr><th scope="row">A prazo</th><td><span class="amount">R$ 31.200</span></td></tr>
+            <tr><th scope="row">Em etapas</th><td><span class="amount">R$ 11.200</span></td></tr>
+          </tbody>
+        </table>
+        <p id="worst-day">Neste exemplo, o menor saldo ocorre em 28/11.</p>
+        <section class="future" aria-labelledby="after">
+          <h3 id="after">Depois dos 30 dias</h3>
+          <p data-fact="future" id="future">Na compra a prazo, ainda ficam <strong>R$ 40 mil</strong> a pagar.</p>
+          <span class="mark" aria-hidden="true"></span>
+          <button type="button" class="highlight" data-highlight="future" aria-controls="future" aria-pressed="false" hidden>Destacar pagamento após 30 dias</button>
+          <p id="horizon-note">A prazo e sem comprar têm o mesmo menor saldo em 30 dias neste exemplo. Isso não significa que a compra a prazo esteja paga.</p>
+        </section>
+      </div>
+    </section>
+    <section class="section" id="como-funciona">
+      <h2>Da projeção à decisão</h2>
+      <ol class="steps" role="list">
+        <li><h3>Revise os dados do caixa</h3><p>Confira saldos, contas a pagar e valores a receber. Veja o que falta antes de tirar conclusões.</p></li>
+        <li><h3>Compare as condições</h3><p>Simule a compra à vista, a prazo ou em etapas. Use a opção de não comprar como referência.</p></li>
+        <li><h3>Veja o dia de maior aperto</h3><p>Leia o menor saldo e confira o que ainda vence depois dos 30 dias.</p></li>
+      </ol>
+    </section>
+    <section class="section" id="planos">
+      <h2>Planos e valores</h2>
+      <p>Preços em avaliação, por empresa. Esta prévia não aceita contratação nem pagamento.</p>
+      <ul class="plans" role="list">
+        <li><h3>Básico</h3><div class="price">R$ 149</div><p class="unit">por empresa / mês</p></li>
+        <li><h3>Pro</h3><div class="price">R$ 299</div><p class="unit">por empresa / mês</p></li>
+        <li><h3>Avançado</h3><div class="price">R$ 599</div><p class="unit">por empresa / mês</p></li>
+      </ul>
+      <p class="note">Os recursos e limites de cada plano ainda estão em definição.</p>
+    </section>
+    <section class="section faq" id="perguntas">
+      <h2>Perguntas frequentes</h2>
+      <details><summary>O LAVIC aprova ou realiza uma compra?</summary><p>Não. Ele compara cenários; a decisão e a negociação continuam com sua equipe.</p></details>
+      <details><summary>E se parte dos dados não estiver disponível?</summary><p>A leitura é preliminar. Dados incompletos não viram uma conclusão sobre a reserva de caixa.</p></details>
+      <details><summary>Preciso enviar dados para ver a demo?</summary><p>Não. A demonstração funciona neste arquivo com dados fictícios, sem login ou envio de arquivos.</p></details>
+      <button type="button" class="button final-action" data-demo>Ver demonstração</button>
+    </section>
+    <details class="release"><summary>Versão offline 1.1 · dados fictícios</summary>
+      <p>O corte dos 30 dias separa o menor saldo no período do pagamento que vem depois. Os dois realces são opcionais e não indicam a melhor opção. A Demo 10.1 foi incorporada sem alterações.</p>
+      <p>Na revisão 1.1, a abertura em telas baixas na horizontal mantém o botão da demonstração visível sem rolar.</p>
+      <p>Gerada em @@DATE@@ · Fonte: <code>@@SOURCE@@</code></p>
+    </details>
+  </main>
+  <footer><div class="wrap"><p><strong>LAVIC</strong> — Projeção de caixa para decisões de compra.</p></div></footer>
+</div>
+<section id="demo" hidden aria-label="Demonstração offline"><div class="demo-bar"><button id="back" type="button" class="button">Voltar à página principal</button></div><iframe id="frame" title="Demonstração LAVIC com dados fictícios" sandbox="allow-scripts allow-forms"></iframe></section>
+<script type="application/json" id="demo-data">@@DEMO@@</script>
+@@SCRIPTS@@
+</body>
+</html>
