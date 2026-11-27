@@ -182,5 +182,45 @@ export async function verifyMobile({page,cdp,url,heading,inspect,captureViewport
   await enter(button('Comparar opções'));
   await route('Comparativo');
   assert.equal(normalized(await missing.locator('dl > div:last-child dd').innerText()),'R$ 90.071.992.547.409,93','future instalments retain exact cents even when the total exceeds the safe integer limit');
-  return {home,partialHome:{width:320,boxes:partialFold,...partialCapture},compare,access,insets,axDisclosure:{role:axDisclosure.role.value,expanded:true}};
+
+  await start(320);
+  await enter(menu,'Shift+Tab');
+  await tabTo(coverage);
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await coverage.inputValue(),'partial');
+  assert.equal(await menu.locator('..').getAttribute('open'),null);
+  assert.equal(await page.getByRole('heading',{level:1}).innerText(),'Início');
+  assert.ok(await isFocused(coverage),'changing coverage on Início closes Outras rotas without stealing selector focus');
+  assert.equal(await page.getByText('Leitura preliminar.',{exact:true}).count(),1);
+  assert.equal(await tabTo(coverage),0);
+  const coverageCapture = await captureViewport('gestor-foco-cobertura-320');
+
+  await start(320);
+  await enter(button('Simular compra'));
+  await enter(button('Comparar opções'));
+  await route('Comparativo');
+  await enter(detailed);
+  await page.keyboard.press('Tab');
+  assert.equal(await tabTo(table),0);
+  const original = await table.elementHandle();
+  const tableFocus = [];
+  for (const width of [1000,320]) {
+    await page.setViewportSize({width,height:740});
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const state = await original.evaluate(el=>({
+      width:innerWidth, same:el===document.querySelector('[aria-label="Tabela do comparativo"]'),
+      focused:el===document.activeElement, active:document.activeElement.tagName,
+      open:el.closest('details')?.open, focusVisible:el.matches(':focus-visible'),
+      unobscured:el.contains(document.elementFromPoint(el.getBoundingClientRect().left+10,el.getBoundingClientRect().top+10)),
+    }));
+    tableFocus.push(state);
+  }
+  assert.deepEqual(tableFocus,[1000,320].map(width=>({width,same:true,focused:true,active:'DIV',open:true,focusVisible:true,unobscured:true})),
+    'resizing keeps focus on the same table region and leaves the narrow disclosure open');
+  assert.equal(await table.count(),1);
+  assert.equal(await tabTo(table),0);
+  const tableCapture = await captureViewport('gestor-foco-tabela-redimensionada-320');
+  await enter(detailed,'Shift+Tab');
+  assert.equal(await table.count(),0);
+  return {home,partialHome:{width:320,boxes:partialFold,...partialCapture},compare,access,insets,axDisclosure:{role:axDisclosure.role.value,expanded:true},focus:{coverage:{width:320,value:'partial',menuOpen:false,focused:true,...coverageCapture},table:tableFocus,tableCapture}};
 }

@@ -42,7 +42,7 @@ export async function verifyAccess({page, cdp, url, heading, inspect}) {
     await open.click();
     await openSecondaryRoutes(page);
     assert.equal(await route.count(), 1, 'Gestor exposes the Acessos exercise');
-    assert.match(await page.locator('.build').innerText(), /Dados sintéticos • Demo (?:09|10) • \d{2}\/\d{2}\/\d{4}/);
+    assert.match(await page.locator('.build').innerText(), /Dados sintéticos • Demo (?:09|10(?:\.1)?) • \d{2}\/\d{2}\/\d{4}/);
     await enter(route);
     await heading('Acessos');
     assert.ok(await page.locator('h1').evaluate(el=>el===document.activeElement));

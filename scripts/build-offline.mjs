@@ -6,12 +6,12 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
-const [pin, destination = pin === '--preview' ? '.proof/lavic-demo-10-preview.html' : 'dist/lavic-demo-10.html'] = process.argv.slice(2);
+const [pin, destination = pin === '--preview' ? '.proof/lavic-demo-10.1-preview.html' : 'dist/lavic-demo-10.1.html'] = process.argv.slice(2);
 const git = (...args) => execFileSync('git', args);
-const version = '10';
+const version = '10.1';
 const preview = pin === '--preview';
-if (/^lavic-demo-0[1-9]\.html$/i.test(basename(destination))) {
-  throw new Error('Demos 01 a 09 estão congeladas; use o gerador do respectivo commit de fonte.');
+if (/^lavic-demo-(?:0[1-9]|10)\.html$/i.test(basename(destination))) {
+  throw new Error('Demos 01 a 10 estão congeladas; use o gerador do respectivo commit de fonte.');
 }
 if (!preview && (!/^[0-9a-f]{40}$/.test(pin ?? '') || git('rev-parse', '--verify', `${pin}^{commit}`).toString().trim() !== pin)) {
   throw new Error('Informe o SHA completo do commit de fonte.');
@@ -70,7 +70,7 @@ ${text('src/offline.css')}</style>
 </head>
 <body>
 <a class="skip" href="#main">Pular para o conteúdo</a>
-<header class="masthead"><div class="brand">${mark}<span>LAVIC</span></div><div class="build"><span>Dados sintéticos • Demo ${version} • ${date}</span><details><summary>Versão e mudanças</summary><p>No celular, Início traz o saldo mínimo e a ação Simular compra. O Comparativo resume cada opção antes da tabela detalhada. Os exercícios anteriores ficam em Outras rotas.</p><p>Fonte: <code>${source}</code></p><p>Sem envio de arquivos, ativação real, login real, sessão persistente, banco ou IA. Recarregar descarta alterações.</p></details></div></header>
+<header class="masthead"><div class="brand">${mark}<span>LAVIC</span></div><div class="build"><span>Dados sintéticos • Demo ${version} • ${date}</span><details><summary>Versão e mudanças</summary><p>O foco permanece na tabela do Comparativo ao redimensionar a janela. No Início, trocar a cobertura fecha Outras rotas sem tirar o foco do seletor.</p><p>Fonte: <code>${source}</code></p><p>Sem envio de arquivos, ativação real, login real, sessão persistente, banco ou IA. Recarregar descarta alterações.</p></details></div></header>
 <div id="root"></div><noscript>Ative o JavaScript para usar a demonstração local.</noscript>
 <template id="manrope-license">${text('assets/Manrope-OFL.txt').replaceAll('&','&amp;').replaceAll('<','&lt;')}</template>
 <script>${script}</script>

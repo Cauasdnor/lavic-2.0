@@ -1,4 +1,4 @@
-import React, { useRef, useState, useSyncExternalStore } from 'react';
+import React, { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { centsFromText, fixture, initialDraft, readDraft, type Draft, type Sample } from './demo.ts';
 import { project, type Projection } from './engine.ts';
@@ -70,15 +70,16 @@ function Cash({result,profile,compact,onSimulate}:{result:Projection;profile:Pro
   </>;
 }
 function Compare({result,compact}:{result:Projection;compact:boolean}) {
+  const [expanded,setExpanded] = useState(false);
+  const tableRegion = useRef<HTMLDivElement>(null);
+  useLayoutEffect(()=>{
+    // The summary can move the already-focused table below the viewport.
+    if (document.activeElement===tableRegion.current) tableRegion.current?.scrollIntoView({block:'nearest'});
+  },[compact]);
   const blocked = result.pending.some(item => item.blocking);
   const scenarios = Object.entries(result.scenarios);
-  const table = <>
-    <div className="table-scroll" tabIndex={0} role="region" aria-label="Tabela do comparativo" aria-describedby="compare-scroll-tip"><table className="comparison"><caption>Reposição de estoque: efeitos no caixa</caption>
-      <thead><tr><th scope="col">Opção</th><th scope="col">Leitura</th><th scope="col">Data do menor saldo</th><th scope="col">Menor saldo{blocked ? ' conhecido' : ''}</th>{!blocked && <th scope="col">Folga sobre a reserva</th>}<th scope="col">Pagamentos nos 30 dias</th><th scope="col">Pagamentos após 30 dias</th></tr></thead>
-      <tbody>{scenarios.map(([key,s]) => <tr key={key} data-scenario={key}><th scope="row">{labels[key as keyof typeof labels]}</th><td className={s.classification === 'negative-balance' || s.classification === 'below-reserve' ? 'status-bad' : undefined}>{classifications[s.classification]}</td>{s.classification === 'missing-conditions' ? <td colSpan={blocked ? 4 : 5}>Sem métricas</td> : <><td><time dateTime={s.worst.date}>{civil(s.worst.date)}</time></td><td data-worst><Amount cents={s.worst.balanceCents}/></td>{!blocked && <td data-headroom><Amount cents={s.headroomCents}/></td>}<td><Payments payments={s.within}/></td><td><Payments payments={s.after}/></td></>}</tr>)}</tbody>
-    </table></div><p className="table-tip" id="compare-scroll-tip">Se necessário, role a tabela para o lado para ver todas as parcelas.</p></>;
   return <><Coverage result={result}/><p>Adiar não é economizar. Confira os pagamentos após os 30 dias antes de comparar as opções.</p>
-    {compact ? <>
+    {compact &&
       <section className="scenario-summary" aria-labelledby="scenario-summary-title">
         <h2 id="scenario-summary-title">Resumo das opções</h2>
         <ul role="list">{scenarios.map(([key,s])=><li key={key}>
@@ -89,9 +90,14 @@ function Compare({result,compact}:{result:Projection;compact:boolean}) {
             <div><dt>Total a pagar após 30 dias</dt><dd><Amount cents={s.after.reduce((sum,p)=>sum+BigInt(p.amountCents),0n)}/></dd></div>
           </dl>}
         </li>)}</ul>
-      </section>
-      <details className="comparison-details"><summary>Ver tabela detalhada</summary>{table}</details>
-    </> : table}
+      </section>}
+    <details className="comparison-details" open={!compact || expanded}>
+      <summary hidden={!compact} onClick={e=>{e.preventDefault();setExpanded(value=>!value);}}>Ver tabela detalhada</summary>
+      <div ref={tableRegion} className="table-scroll" tabIndex={0} role="region" aria-label="Tabela do comparativo" aria-describedby="compare-scroll-tip" onFocus={()=>{if(!compact) setExpanded(true);}}><table className="comparison"><caption>Reposição de estoque: efeitos no caixa</caption>
+        <thead><tr><th scope="col">Opção</th><th scope="col">Leitura</th><th scope="col">Data do menor saldo</th><th scope="col">Menor saldo{blocked ? ' conhecido' : ''}</th>{!blocked && <th scope="col">Folga sobre a reserva</th>}<th scope="col">Pagamentos nos 30 dias</th><th scope="col">Pagamentos após 30 dias</th></tr></thead>
+        <tbody>{scenarios.map(([key,s]) => <tr key={key} data-scenario={key}><th scope="row">{labels[key as keyof typeof labels]}</th><td className={s.classification === 'negative-balance' || s.classification === 'below-reserve' ? 'status-bad' : undefined}>{classifications[s.classification]}</td>{s.classification === 'missing-conditions' ? <td colSpan={blocked ? 4 : 5}>Sem métricas</td> : <><td><time dateTime={s.worst.date}>{civil(s.worst.date)}</time></td><td data-worst><Amount cents={s.worst.balanceCents}/></td>{!blocked && <td data-headroom><Amount cents={s.headroomCents}/></td>}<td><Payments payments={s.within}/></td><td><Payments payments={s.after}/></td></>}</tr>)}</tbody>
+      </table></div><p className="table-tip" id="compare-scroll-tip">Se necessário, role a tabela para o lado para ver todas as parcelas.</p>
+    </details>
     <Metadata result={result}/></>;
 }
 function Payments({payments}:{payments:readonly {date:string;amountCents:number}[]}) {
@@ -132,13 +138,15 @@ function App(){
   const headingNode = useRef<HTMLHeadingElement>(null);
   const secondaryMenu = useRef<HTMLDetailsElement>(null);
   const baseline = sample==='complete'?complete:sample==='partial'?partial:null;
-  function go(next:Screen) {
-    if (next!==screen || secondaryMenu.current?.open) {
-      if (secondaryMenu.current) secondaryMenu.current.open=false;
-      if (next===screen) { headingNode.current?.focus(); return; }
-      focusHeading.current=true;
-      setScreen(next);
+  function go(next:Screen, fromRouteButton=false) {
+    const menuWasOpen = secondaryMenu.current?.open;
+    if (secondaryMenu.current) secondaryMenu.current.open=false;
+    if (next===screen) {
+      if (fromRouteButton && menuWasOpen) headingNode.current?.focus();
+      return;
     }
+    focusHeading.current=true;
+    setScreen(next);
   }
   function submit(value:Draft){
     if (profile==='consult' || sample==='empty') return;
@@ -154,7 +162,7 @@ function App(){
   const canSimulate = baseline && profile!=='consult';
   const canPreview = profile!=='consult';
   const canAccess = canOpenAccess(access,profile);
-  const routeButton = (route:Screen) => <button key={route} aria-current={route===screen?'page':undefined} onClick={()=>go(route)}>{titles[route]}</button>;
+  const routeButton = (route:Screen) => <button key={route} aria-current={route===screen?'page':undefined} onClick={()=>go(route,true)}>{titles[route]}</button>;
   const secondary = <>{canPreview && (['csv','batch','activation','coverage','batch-projection','residual','history'] as const).map(routeButton)}{canAccess && routeButton('access')}</>;
   return <main className="layout" id="main" tabIndex={-1}>
     <div className="toolbar"><nav aria-label="Demonstração">{routeButton('home')}{canSimulate && routeButton('simulation')}{canSimulate && comparison && routeButton('comparison')}
