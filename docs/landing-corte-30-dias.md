@@ -1,13 +1,13 @@
 # O corte dos 30 dias 1.1
 
-Abra o [HTML offline](../dist/lavic-landing-corte-30-dias-1.1.html) diretamente no navegador. Para testar o caminho principal, abra **Ver demonstração**, escolha **Gestor**, abra **Ver demonstração** na demo e siga **Simulação → Comparar opções**. Use somente dados sintéticos. Veja as [evidências da versão](../dist/lavic-landing-corte-30-dias-1.1-evidence/verificacao.md).
+Abra o [HTML offline](../dist/lavic-landing-corte-30-dias-1.1.html) diretamente no navegador. Clique em **Ver demonstração** na landing e novamente em **Ver demonstração** na tela de entrada da demo. Em **Início**, confirme que **Gestor** já está selecionado como perfil sintético e siga **Simulação → Comparar opções**. Use somente dados sintéticos. Veja as [evidências da versão](../dist/lavic-landing-corte-30-dias-1.1-evidence/verificacao.md).
 
 ## Reproduzir sem importar o histórico da landing anterior
 
-A fonte original é `fcee93b1c89aea6d5cbf804584d061757d788613`; o artefato foi fixado em `82d7c502ae40d6e1eba854f136062abc749ed03f`. O commit de integração `107e35e3ddcc1669be0b7dd20e95c336453d2ce5` contém os mesmos blobs usados na geração. O modo `--reproduzir-1.1` mantém a data e o SHA históricos no banner e só grava a saída se todo o HTML tiver o SHA-256 aprovado. Não requer obter os commits originais. Se o histórico for reescrito, use o SHA completo de um commit com os mesmos insumos, em lugar do SHA de integração abaixo.
+A fonte original é `fcee93b1c89aea6d5cbf804584d061757d788613`; o artefato foi fixado em `82d7c502ae40d6e1eba854f136062abc749ed03f`. Esses SHAs registram a origem e não são necessários para reproduzir. Execute da raiz de um checkout que contenha a integração 1.1: o gerador lê os insumos gravados em `HEAD`, inclusive após squash. O modo `--reproduzir-1.1` mantém a data e o SHA históricos no banner e só grava em um caminho novo se todo o HTML tiver o SHA-256 aprovado.
 
 ```sh
-FONTE=107e35e3ddcc1669be0b7dd20e95c336453d2ce5
+FONTE=$(git rev-parse HEAD)
 HTML=dist/lavic-landing-corte-30-dias-1.1.html
 SAIDA=$(mktemp -d)
 node scripts/build-landing-corte-30-dias.mjs "$FONTE" "$SAIDA/landing.html" --reproduzir-1.1

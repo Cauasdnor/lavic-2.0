@@ -1,6 +1,6 @@
 # LAVIC — O corte dos 30 dias, revisão offline 1.1
 
-- Fonte: `fcee93b1c89aea6d5cbf804584d061757d788613`
+- Fonte histórica (registrada no banner): `fcee93b1c89aea6d5cbf804584d061757d788613`
 - [HTML para abrir direto no navegador](../lavic-landing-corte-30-dias-1.1.html) · SHA-256 `f73a4b0adcf8f860ccda130c8454af93da026f0562ea886a8a8b908447c9be26`
 - Demo 10.1 incorporada, comparada byte a byte: `e9403510455c2a20813789afea7d081dea80ac4881fdb947eea8f9278da330fc`. Sem alteração no launcher, CSP, sandbox, marca, preços, dados sintéticos ou motor.
 
@@ -11,13 +11,13 @@
 
 ## Reproduzir a partir do worktree
 
-Com as dependências do `package-lock.json` instaladas, execute da raiz. O gerador lê os blobs da fonte fixada e recusa sobrescrever a saída.
+Com as dependências do `package-lock.json` instaladas, execute da raiz de um checkout que contenha a integração 1.1. O gerador lê os blobs de `HEAD`, sem precisar do commit histórico. O modo de reprodução mantém a proveniência original no banner, exige o SHA-256 aprovado e recusa sobrescrever a saída.
 
 ```sh
-FONTE=fcee93b1c89aea6d5cbf804584d061757d788613
+FONTE=$(git rev-parse HEAD)
 HTML=dist/lavic-landing-corte-30-dias-1.1.html
 SAIDA=$(mktemp -d)
-node scripts/build-landing-corte-30-dias.mjs "$FONTE" "$SAIDA/landing.html"
+node scripts/build-landing-corte-30-dias.mjs "$FONTE" "$SAIDA/landing.html" --reproduzir-1.1
 cmp "$SAIDA/landing.html" "$HTML"
 sha256sum "$HTML"
 node --test tests/*.test.mjs

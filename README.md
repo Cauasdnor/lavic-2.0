@@ -6,7 +6,7 @@ Projeto de projeção de caixa e simulação de cenários financeiros. As demons
 
 1. Baixe o arquivo [O corte dos 30 dias 1.1](dist/lavic-landing-corte-30-dias-1.1.html) no GitHub. Ele inclui a LAVIC Offline Demo 10.1.
 2. Abra o HTML baixado no navegador. Não é necessário instalar nada nem iniciar um servidor.
-3. Clique em **Ver demonstração** na landing. Na demo, selecione o perfil sintético **Gestor** e clique em **Ver demonstração** novamente.
+3. Clique em **Ver demonstração** na landing e depois em **Ver demonstração** na tela de entrada da demo. Em **Início**, confirme que **Gestor** é o perfil sintético selecionado por padrão.
 
 ## Documentação
 

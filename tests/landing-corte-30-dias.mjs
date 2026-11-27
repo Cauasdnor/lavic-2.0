@@ -135,9 +135,12 @@ async function compare(page, launcher) {
   await start.waitFor();
   assert.ok(await iframe.evaluate(el => el.contentDocument === null),
     'the parent must not read the rendered sandboxed demo document');
+  const profile = frame.getByLabel('Perfil de demonstração');
+  assert.equal(await profile.count(), 0, 'profile is not offered on the demo entry screen');
   await tab(page,start);
   await page.keyboard.press('Enter');
   await frame.getByRole('heading', {name:'Início',exact:true}).waitFor();
+  assert.equal(await profile.locator('option:checked').textContent(), 'Gestor');
   const simulation = frame.getByRole('button', {name:'Simulação',exact:true});
   await tab(page,simulation);
   await page.keyboard.press('Enter');
@@ -155,7 +158,7 @@ async function compare(page, launcher) {
   assert.ok(await launcher.evaluate(focus));
   assert.deepEqual(await pressed(page),['false','false']);
   assert.deepEqual(await active(page),[]);
-  return {path:'Ver demonstração → Início → Simulação → Comparativo → Voltar', parentContentDocumentNull:true, returnedFocus:true, axe:result};
+  return {path:'Ver demonstração → Ver demonstração → Início → Simulação → Comparativo → Voltar', defaultProfile:'Gestor', parentContentDocumentNull:true, returnedFocus:true, axe:result};
 }
 
 try {
