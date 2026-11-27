@@ -1,0 +1,14 @@
+{
+  "memberships": [
+    { "companyId": "sint-empresa-a", "userId": "sint-admin", "version": 1, "capabilities": ["administrar"], "revokedAt": null },
+    { "companyId": "sint-empresa-a", "userId": "sint-operador", "version": 2, "capabilities": ["consultar"], "revokedAt": null },
+    { "companyId": "sint-empresa-b", "userId": "sint-admin", "version": 1, "capabilities": ["administrar"], "revokedAt": null },
+    { "companyId": "sint-empresa-b", "userId": "sint-operador", "version": 4, "capabilities": ["importar"], "revokedAt": null }
+  ],
+  "grant": {
+    "context": { "synthetic": true, "companyId": "sint-empresa-a", "userId": "sint-admin", "version": 1 },
+    "command": { "action": "grant", "companyId": "sint-empresa-a", "userId": "sint-novo", "expectedVersion": null, "capabilities": ["consultar", "importar"], "eventId": "sint-evento-1", "at": "2026-01-02T03:04:05.000Z" },
+    "expectedMembership": { "companyId": "sint-empresa-a", "userId": "sint-novo", "version": 1, "capabilities": ["importar", "consultar"], "revokedAt": null },
+    "expectedEvent": { "id": "sint-evento-1", "companyId": "sint-empresa-a", "actorUserId": "sint-admin", "targetUserId": "sint-novo", "action": "grant", "at": "2026-01-02T03:04:05.000Z", "version": 1 }
+  }
+}
