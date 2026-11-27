@@ -45,3 +45,10 @@
 - Fonte: `23c099f8901111185cba933dfbf5fb9c1ef83384`. SHA-256 do HTML: `aede2a5075f8111b64376cdf90af3ff33be7db05a04f29f1e57103a6b2e893cf`.
 - [Como testar](../docs/demo-07.md), [relatório Chromium/axe](lavic-demo-07-evidence/browser.json), [verificação](lavic-demo-07-evidence/verificacao.md) e capturas: [título parcialmente pago](lavic-demo-07-evidence/residual-partial-1440.png), [conflito](lavic-demo-07-evidence/residual-conflict-768.png) e [recusa](lavic-demo-07-evidence/residual-refused-320.png).
 - Demos 01 a 06, suas evidências e o caixa histórico permanecem inalterados.
+
+## Demo 08 — 27/11/2026
+
+- [HTML offline](lavic-demo-08.html): **Resultados anteriores** filtra dois registros do mesmo retrato e reexecuta cada um com sua própria cobertura. O registro completo conserva seu resultado mesmo com cobertura posterior disponível; o registro parcial continua preliminar, sem conclusão sobre a reserva.
+- Fonte: `62d63e5977905bb2b60e1b1512d4878ef9f72e3c`. SHA-256 do HTML: `95c0585a8c774c351a15e09aae093e139132f424eb9932f0ae86a09403920c79`.
+- [Como testar](../docs/demo-08.md), [relatório Chromium/axe](lavic-demo-08-evidence/browser.json), [verificação](lavic-demo-08-evidence/verificacao.md) e capturas: [lista](lavic-demo-08-evidence/historico-lista-1440.png), [leitura preliminar](lavic-demo-08-evidence/historico-preliminar-768.png) e [registro reexecutado](lavic-demo-08-evidence/historico-reexecutado-320.png).
+- Demos 01 a 07 e todas as suas evidências permanecem inalteradas.
