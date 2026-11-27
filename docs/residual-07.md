@@ -1,0 +1,7 @@
+# LAVIC — saldo não faturado de pedidos (recorte sintético)
+
+Base: fd8dcbd (XLSX local), sem alterar `dist`, demos, ativação ou projeção. Plano mestre §4 e §7.4, ADR-06/17 ainda sujeitos a QA antes da liberação. Primeiro validar a regra isolada, sem liberar conclusões de caixa.
+
+- Registrar evidência sintética explícita por empresa, retrato e pedido. Cada título vinculado é identificado por fonte, direção, ID estável e parcela; valor convertido confirmado separado do aberto. Cancelamento confirmado da parte ainda não faturada é outro registro identificável. Nunca inferir vínculos por datas ou valores. Residual = valor assumido − valores convertidos confirmados − cancelamentos confirmados da parte não convertida. Baixa reduz apenas valor aberto do título e não recria residual. Não emitir saída para zero.
+- Validar valores em centavos seguros e somas exatas. Exigir cronograma explícito para residual positivo, somando exatamente o residual antes de considerá-lo conciliado. Evidência ausente/ambígua, duplicidade, total excedente e divergência de cronograma deixam o caso pendente, sem fabricar fluxo ou classificar caixa. Nenhum valor de checklist vira lançamento.
+- Primeiro congelar casos com valores independentes e executar RED. Implementar TypeScript puro em `src/import/residual.ts`; documentar limites e código de diagnósticos. Rodar full Node tests e comparar `dist` com fd8dcbd. Commit local, nada de push ou dados reais.
