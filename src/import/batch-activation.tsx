@@ -114,6 +114,9 @@ export function BatchActivation({ history, onActivate }: { history:ActivationHis
         <button type="button" onClick={()=>{ focusNext.current = 'start'; setReview(null); }}>Cancelar revisão</button></div>
     </section>}
     <SnapshotView snapshot={current}/>
-    {history && <SnapshotView snapshot={history.previous} prior/>}
+    {history && <>
+      <p>Este retrato não recebe cobertura ao ser ativado. Consulte as versões do checklist em <strong>Confirmar cobertura</strong>.</p>
+      <SnapshotView snapshot={history.previous} prior/>
+    </>}
   </div>;
 }

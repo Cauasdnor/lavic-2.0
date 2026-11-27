@@ -15,3 +15,19 @@ Base congelada: Demo 04, `7bd0557`. Fonte de verdade: `~/LAVIC-INICIO.md`, Parte
 - Completude é apenas do checklist: não representa conciliação, autorização ou liberação para dados reais. A referência ao retrato e o responsável sintético são fornecidos pelo chamador, sem verificação de existência ou identidade. O hash detecta divergência em relação ao conteúdo da versão, mas não autentica ninguém. Um futuro adaptador deve usar a versão arquivada e reconciliar os registros da carteira antes de produzir posições ou movimentos. Valores de cobertura não são lançamentos; as contradições da carteira continuam sendo bloqueadas pelo motor.
 
 Verificação local: `TZ=UTC node --test tests/*.test.mjs`, `TZ=America/Sao_Paulo node --test tests/*.test.mjs` e `git diff --exit-code 7bd0557 -- dist`.
+
+## Exercício offline — Demo 05
+
+Em [Demonstrações offline](../dist/README.md), abra a Demo 05 e escolha **Ver demonstração → Ativar lote** como Gestor ou Financeiro. Revise e confirme a ativação do lote apto. Em **Confirmar cobertura**, os cinco itens começam não informados. Escolha um dos três exemplos fechados, acione **Revisar cobertura** e só então **Registrar versão de cobertura**. Cancelar, trocar de exemplo ou sair da tela descarta a proposta sem afetar versões registradas.
+
+O exercício usa a data explícita de **05/03/2024**. O exemplo completo distingue atraso de R$ 0,00, confirmado com valor, de folha com ausência confirmada. Nos outros exemplos, folha estimada e confirmação de impostos vencida produzem leituras parciais. Cada registro vincula uma nova versão ao mesmo retrato ativado; a tela conserva o checklist imediatamente anterior em memória. A validade dos exemplos não estabelece uma política de produção.
+
+O checklist não é gravado no retrato e não alimenta a projeção, seu seletor ou suas conclusões. Não há entrada livre, upload, dados reais, autenticação, autorização de produção, banco ou persistência. Consulta não tem acesso à rota do exercício; recarregar reinicia tanto a ativação quanto a cobertura.
+
+No checkout do SHA publicado no índice, com as dependências travadas:
+
+```sh
+node --test tests/*.test.mjs
+node scripts/build-offline.mjs <SHA-completo-da-fonte> /caminho/novo/lavic-demo-05.html
+node tests/offline.mjs /caminho/novo/lavic-demo-05.html /caminho/evidencia --import-preview --batch-comparison --batch-activation --coverage-confirmation
+```

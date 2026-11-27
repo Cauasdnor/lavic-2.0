@@ -29,3 +29,6 @@ form{display:grid;gap:1rem}.principal{max-width:24rem}.offers{display:grid;grid-
 
 .activation .form-actions,.activation-snapshot table{margin-top:1rem}
 .activation-snapshot td:last-child{overflow-wrap:anywhere}
+
+.coverage-items{padding-inline-start:1.25rem}.coverage-items li+li{margin-block-start:.75rem}
+.coverage .csv-batch dl>div{min-width:0}.coverage .form-actions{flex-wrap:wrap}

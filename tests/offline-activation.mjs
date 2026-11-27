@@ -8,7 +8,7 @@ const company = { synthetic:true, companyId:'empresa-sintetica' };
 const seed = { ...company, version:'retrato-ativacao-01', coverageVersion:'cobertura-exemplo-01', positions:
   previewCsv(bytes('before')).rows.slice(1).map(({ kind, value, line }) => ({ kind, value,
     origin:{ source:'ERP-sintetico', batchId:'lote-ativacao-01', baseDate:'2024-02-29', line } })) };
-const native = reviewActivation(seed, { ...company, batchId:'lote-ativacao-02', bytes:bytes('incoming') });
+export const native = reviewActivation(seed, { ...company, batchId:'lote-ativacao-02', bytes:bytes('incoming') });
 const focused = target => target.evaluate(el => el === document.activeElement && el.matches(':focus-visible'));
 
 export async function verifyActivation({page, cdp, url, heading, inspect}) {
