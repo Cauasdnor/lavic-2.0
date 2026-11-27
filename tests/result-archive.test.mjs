@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import test from 'node:test';
+import { build } from 'esbuild';
 
 import * as history from '../src/import/result-archive.ts';
 import { projectionExercise, projectionInput } from '../src/import/projection-exercise.ts';
@@ -96,6 +99,24 @@ test('serialized replay retains the carried order schedule and its attested titl
   const ledger = frozen.cases.reflected.segments.flatMap(([days, none, , account]) =>
     Array(days).fill({ balanceCents: none, accounts: [{ accountId, balanceCents: account }] }));
   assert.deepEqual(replay.result.projection.scenarios.none.daily, frozen.dates.map((date, i) => ({ date, ...ledger[i] })));
+});
+
+test('offline archive bundle round-trips the exact BOM/CRLF CSV subview without Node Buffer', async () => {
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const {outputFiles:[bundle]} = await build({absWorkingDir:root, stdin:{resolveDir:root, contents:
+    'export {ResultArchive} from "./src/import/result-archive.ts"; export {projectionExercise,projectionInput} from "./src/import/projection-exercise.ts";'},
+    bundle:true, write:false, platform:'browser', format:'iife', globalName:'Archive',
+    alias:{'node:crypto':fileURLToPath(new URL('../src/sha256-browser.ts', import.meta.url))}});
+  const offline = runInNewContext(`${bundle.text}\nArchive`, {atob,btoa,structuredClone,TextEncoder,TextDecoder,Uint8Array});
+  const exact = Buffer.concat([Buffer.from([0xef,0xbb,0xbf]),Buffer.from(fixture('csv').toString().replace(/\r?\n/g,'\r\n'))]);
+  const bytes = Buffer.concat([Buffer.from([0xff]),exact,Buffer.from([0xff])]).subarray(1,-1);
+  const native = record(new ResultArchive(), projectionInput(projectionExercise(bytes), 'complete'));
+  const archive = new offline.ResultArchive();
+  const entry = record(archive, offline.projectionInput(offline.projectionExercise(bytes), 'complete'));
+  assert.equal(entry.input.incoming.bytesBase64,exact.toString('base64'));
+  assert.equal(entry.id,native.id);
+  assert.deepEqual(JSON.parse(JSON.stringify(entry)),native);
+  assert.equal(JSON.stringify(archive.replay(company, entry.id)),JSON.stringify({status:'replayed',result:native.result}));
 });
 
 test('refusals are not archived; a null coverage filter selects only unconfirmed results', () => {

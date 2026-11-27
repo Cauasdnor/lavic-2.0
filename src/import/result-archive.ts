@@ -14,6 +14,11 @@ type Body = { format: typeof format; input: ArchivedInput; result: Projected };
 export type ArchivedResult = Body & { id: string };
 
 const digest = (json: string) => createHash('sha256').update(json).digest('hex');
+function encodeBytes(bytes: Uint8Array) {
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
 const scoped = (context: Context, companyId: string) => context?.synthetic === true &&
   typeof context.companyId === 'string' && !!context.companyId.trim() && context.companyId === companyId;
 const notFound = () => ({ status: 'unavailable', reason: 'not_found' } as const);
@@ -39,8 +44,10 @@ export function replayArchivedResult(context: Context, json: string) {
     const { incoming: { bytesBase64, ...incoming }, ...input } = body.input;
     if (!scoped(context, incoming.companyId) || !scoped(context, input.current?.companyId) ||
         incoming.synthetic !== true || input.current.synthetic !== true || typeof bytesBase64 !== 'string') return invalid();
-    const bytes = Buffer.from(bytesBase64, 'base64');
-    if (bytes.toString('base64') !== bytesBase64) return invalid();
+    let binary: string;
+    try { binary = atob(bytesBase64); } catch { return invalid(); }
+    if (btoa(binary) !== bytesBase64) return invalid();
+    const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
     const result = projectActivatedReview({ ...input, incoming: { ...incoming, bytes } });
     if (result.status === 'refused') return unavailable('projection_refused', result.message);
     // Compare the complete serialized result, not just the projection's input hash.
@@ -68,7 +75,7 @@ export class ResultArchive {
     if (result.status === 'refused') return result;
     const { bytes, ...incoming } = input.incoming;
     const body: Body = { format, input: { ...input, incoming: { ...incoming,
-      bytesBase64: Buffer.from(bytes).toString('base64') } }, result };
+      bytesBase64: encodeBytes(bytes) } }, result };
     const invalid = { status: 'refused', reason: 'invalid_archive_input',
       message: 'The projection cannot be preserved in the historical result envelope.' } as const;
     let payload: string;

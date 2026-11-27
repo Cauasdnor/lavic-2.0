@@ -18,7 +18,7 @@ const amount = (cents:number) => <span className="amount">{money(cents)}</span>;
 const civil = date;
 type Result = ReturnType<typeof projectActivatedReview>;
 
-function Reading({result}: {result: Extract<Result, {status:'projected'}>}) {
+export function ProjectionReading({result}: {result: Extract<Result, {status:'projected'}>}) {
   const {coverage, projection} = result;
   const {none,cash} = projection.scenarios;
   if (none.classification === 'missing-conditions' || cash.classification === 'missing-conditions') return <p>As condições do exemplo estão incompletas.</p>;
@@ -66,7 +66,7 @@ export function BatchProjection() {
     <button type="button" className="primary" onClick={()=>setResult(projectActivatedReview(input))}>Calcular projeção do lote</button>
     {result && <section className="projection-result" aria-labelledby="projection-result">
       <h2 id="projection-result" tabIndex={-1} ref={node=>{node?.focus();}}>Resultado da projeção</h2>
-      {result.status === 'refused' ? <p className="notice"><strong>Projeção recusada.</strong> {refusals[result.reason]}</p> : <Reading result={result}/>}
+      {result.status === 'refused' ? <p className="notice"><strong>Projeção recusada.</strong> {refusals[result.reason]}</p> : <ProjectionReading result={result}/>}
     </section>}
   </div>;
 }
