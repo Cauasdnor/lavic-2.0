@@ -3,13 +3,14 @@ import { createRoot } from 'react-dom/client';
 import { centsFromText, fixture, initialDraft, readDraft, type Draft, type Sample } from './demo.ts';
 import { project, type Projection } from './engine.ts';
 import { money, words } from './money.ts';
+import { CsvPreview } from './import/preview.tsx';
 
 const civil = (iso: string) => iso.split('-').reverse().join('/');
 const labels = { none:'Não comprar', cash:'À vista', term:'A prazo', staged:'Em etapas' } as const;
 const offers = ['cash','term','staged'] as const;
 const classifications = { 'missing-conditions':'Condição não informada', inconclusive:'Inconclusivo', 'negative-balance':'Saldo negativo', 'below-reserve':'Abaixo da reserva', 'at-reserve':'Na reserva', 'above-reserve':'Acima da reserva' };
 type Profile = 'manager' | 'finance' | 'consult';
-type Screen = 'landing' | 'home' | 'simulation' | 'comparison';
+type Screen = 'landing' | 'home' | 'simulation' | 'comparison' | 'csv';
 const complete = project(fixture('complete'));
 const partial = project(fixture('partial'));
 
@@ -95,7 +96,7 @@ function App(){
     if (profile==='consult' || sample==='empty') return;
     setComparison(project(readDraft(sample,value))); go('comparison');
   }
-  const title = {landing:'Como repor o estoque sem apertar o caixa?',home:'Início',simulation:'Simulação',comparison:'Comparativo'}[screen];
+  const title = {landing:'Como repor o estoque sem apertar o caixa?',home:'Início',simulation:'Simulação',comparison:'Comparativo',csv:'Prévia de CSV'}[screen];
   const h1 = <h1 key={screen} tabIndex={-1} ref={node=>{if(node && focusHeading.current){focusHeading.current=false;node.focus();}}}>{title}</h1>;
   const cash = complete.scenarios.cash;
   if (screen==='landing') return <main className="layout" id="main" tabIndex={-1}><section className="hero"><svg viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true"><path d="M0 249C260 249 386 179 583 179S856 144 1000 28" fill="none" stroke="#0055ff" strokeWidth="3" vectorEffect="non-scaling-stroke"/></svg>
@@ -103,15 +104,17 @@ function App(){
     <div className="example"><p>Exemplo de reposição</p><strong><Amount cents={centsFromText(initialDraft().principal)}/></strong>{cash.classification!=='missing-conditions' && <p>Neste exemplo sintético, pagar à vista leva o menor saldo a <Amount cents={cash.worst.balanceCents}/> em <time>{civil(cash.worst.date)}</time>.</p>}</div>
   </section></main>;
   const canSimulate = baseline && profile!=='consult';
+  const canPreview = profile!=='consult';
   return <main className="layout" id="main" tabIndex={-1}>
-    <div className="toolbar"><nav aria-label="Demonstração"><button aria-current={screen==='home'?'page':undefined} onClick={()=>go('home')}>Início</button>{canSimulate && <button aria-current={screen==='simulation'?'page':undefined} onClick={()=>go('simulation')}>Simulação</button>}{canSimulate && comparison && <button aria-current={screen==='comparison'?'page':undefined} onClick={()=>go('comparison')}>Comparativo</button>}</nav>
+    <div className="toolbar"><nav aria-label="Demonstração"><button aria-current={screen==='home'?'page':undefined} onClick={()=>go('home')}>Início</button>{canSimulate && <button aria-current={screen==='simulation'?'page':undefined} onClick={()=>go('simulation')}>Simulação</button>}{canSimulate && comparison && <button aria-current={screen==='comparison'?'page':undefined} onClick={()=>go('comparison')}>Comparativo</button>}{canPreview && <button aria-current={screen==='csv'?'page':undefined} onClick={()=>go('csv')}>Prévia de CSV</button>}</nav>
       <div className="selectors"><label>Perfil de demonstração<select value={profile} onChange={e=>{setProfile(e.target.value as Profile);setDraft(initialDraft());setComparison(null);go('home');}}><option value="manager">Gestor</option><option value="finance">Financeiro</option><option value="consult">Consulta</option></select></label>
       <label>Cobertura sintética<select value={sample} onChange={e=>{setSample(e.target.value as Sample);setComparison(null);go('home');}}><option value="complete">Completa</option><option value="partial">Parcial</option><option value="empty">Sem dados</option></select></label></div>
     </div>{h1}
     {screen==='home' && (baseline ? <Cash result={baseline} profile={profile}/> : <><p>Nenhum retrato disponível</p><p>Escolha uma cobertura sintética para ver a projeção.</p>{profile==='consult' && <p>Peça revisão ao financeiro</p>}</>)}
     {screen==='simulation' && canSimulate && <Simulation draft={draft} setDraft={setDraft} onCompare={submit} result={baseline}/>}
     {screen==='comparison' && canSimulate && comparison && <Compare result={comparison}/>}
-    <p className="footer-note">Perfis e dados sintéticos, sem autenticação real, regras de acesso do banco, importação ou contratação. As alterações somem ao recarregar.</p>
+    {screen==='csv' && canPreview && <CsvPreview/>}
+    <p className="footer-note">Perfis e dados sintéticos, sem autenticação real, sessão persistente, regras de acesso do banco, importação real ou contratação. As alterações somem ao recarregar.</p>
   </main>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);

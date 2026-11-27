@@ -1,31 +1,37 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
-const [pin, destination = 'dist/lavic-demo-01.html'] = process.argv.slice(2);
+const [pin, destination = pin === '--preview' ? '.proof/lavic-demo-02-preview.html' : 'dist/lavic-demo-02.html'] = process.argv.slice(2);
 const git = (...args) => execFileSync('git', args);
-const version = '01';
+const version = '02';
 const preview = pin === '--preview';
+if (basename(destination).toLowerCase() === 'lavic-demo-01.html') {
+  throw new Error('Demo 01 está congelada; use o gerador do seu commit de fonte.');
+}
 if (!preview && (!/^[0-9a-f]{40}$/.test(pin ?? '') || git('rev-parse', '--verify', `${pin}^{commit}`).toString().trim() !== pin)) {
   throw new Error('Informe o SHA completo do commit de fonte.');
 }
-const inputs = ['scripts/build-offline.mjs','package.json','package-lock.json','src/engine.ts','src/demo.ts','src/money.ts','src/sha256-browser.ts','src/offline.tsx','src/offline.css','assets/lavic-mark.svg','assets/Manrope.ttf','assets/Manrope-OFL.txt'];
+const fixtures = ['tests/fixtures/import-synthetic.csv','tests/fixtures/import-blocked.csv'];
+const binary = new Set(['assets/Manrope.ttf', ...fixtures]);
+const inputs = ['scripts/build-offline.mjs','package.json','package-lock.json','src/engine.ts','src/demo.ts','src/money.ts','src/sha256-browser.ts','src/offline.tsx','src/offline.css','src/import/preview.tsx','src/import/csv.ts','assets/lavic-mark.svg','assets/Manrope.ttf','assets/Manrope-OFL.txt', ...fixtures];
 const bytes = file => readFileSync(file);
 const text = file => bytes(file).toString('utf8').replace(/\r\n/g,'\n');
 if (!preview) for (const file of inputs) {
   const pinned = git('show', `${pin}:${file}`);
-  const equal = file.endsWith('.ttf') ? bytes(file).equals(pinned) : text(file) === pinned.toString('utf8').replace(/\r\n/g,'\n');
+  const equal = binary.has(file) ? bytes(file).equals(pinned) : text(file) === pinned.toString('utf8').replace(/\r\n/g,'\n');
   if (!equal) throw new Error(`O arquivo ${file} diverge do commit de fonte.`);
 }
 const loadSource = /[/\\]src[/\\].*\.tsx?$/;
-const result = await build({ entryPoints:['src/offline.tsx'], bundle:true, minify:true, write:false,
+const result = await build({ absWorkingDir:process.cwd(), entryPoints:['src/offline.tsx'], bundle:true, minify:true, write:false,
   format:'iife', platform:'browser', target:'es2022', legalComments:'inline',
   alias:{'node:crypto':resolve('src/sha256-browser.ts')},
-  define:{'process.env.NODE_ENV':'"production"'},
+  define:{'process.env.NODE_ENV':'"production"', __CSV_VALID__:JSON.stringify(bytes(fixtures[0]).toString('base64')),
+    __CSV_BLOCKED__:JSON.stringify(bytes(fixtures[1]).toString('base64'))},
   plugins:[{name:'normalize-source',setup(b) { b.onLoad({filter:loadSource}, ({path}) => ({contents:text(path),loader:path.endsWith('.tsx')?'tsx':'ts'})); }}],
 });
 const script = result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
@@ -48,12 +54,12 @@ ${text('src/offline.css')}</style>
 </head>
 <body>
 <a class="skip" href="#main">Pular para o conteúdo</a>
-<header class="masthead"><div class="brand">${mark}<span>LAVIC</span></div><div class="build"><span>Dados sintéticos • Demo ${version} • ${date}</span><details><summary>Versão e mudanças</summary><p>Primeira demonstração: caixa em 30 dias e simulação de reposição de estoque.</p><p>Fonte: <code>${source}</code></p><p>Sem login real, sessão persistente, banco, importação ou IA. Recarregar descarta alterações.</p></details></div></header>
+<header class="masthead"><div class="brand">${mark}<span>LAVIC</span></div><div class="build"><span>Dados sintéticos • Demo ${version} • ${date}</span><details><summary>Versão e mudanças</summary><p>Prévia de CSV com exemplos sintéticos, inventário de linhas e diagnóstico de lote bloqueado.</p><p>Fonte: <code>${source}</code></p><p>Sem envio de arquivos, ativação de lote, login real, sessão persistente, banco ou IA. Recarregar descarta alterações.</p></details></div></header>
 <div id="root"></div><noscript>Ative o JavaScript para usar a demonstração local.</noscript>
 <template id="manrope-license">${text('assets/Manrope-OFL.txt').replaceAll('&','&amp;').replaceAll('<','&lt;')}</template>
 <script>${script}</script>
 </body></html>
 `;
 mkdirSync(dirname(resolve(destination)),{recursive:true});
-writeFileSync(destination,html,{flag:preview?'w':'wx'});
+writeFileSync(destination,html,{flag:'wx'});
 console.log(`${destination}  SHA-256 ${createHash('sha256').update(html).digest('hex')}`);

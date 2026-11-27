@@ -21,3 +21,17 @@ COMPROMISSO;pedido;original;cancelado?;data:valor|data:valor
 - `previewCsv(bytes, { encoding? })` usa UTF-8 estrito por padrão e retorna a codificação usada. `windows-1252` exige escolha explícita e um BOM UTF-8 prevalece sobre essa escolha. Aceita fim de linha LF, CRLF ou CR, inclusive dentro de aspas, e aspas duplicadas em campos citados. O número de linha identifica a primeira linha física de cada registro. Linhas vazias não aparecem no inventário, mas contam para o limite de 10.000 registros lógicos, junto com `LOTE`. Acima de 2 MiB (2.097.152 bytes) o arquivo não é escaneado; acima do limite de registros, só os primeiros 10.000 são inventariados.
 - Espaços nas extremidades são aparados. Datas civis `AAAA-MM-DD` e valores decimais com vírgula são validados antes da normalização. Só o saldo admite sinal negativo; os valores em centavos não podem ultrapassar a faixa de inteiros seguros. IDs preservam caixa e zeros à esquerda; notação científica é inválida. Duplicatas de conta, título (direção, ID e parcela) ou compromisso ficam pendentes se válidas; não se fundem. `TOTAL` e `SUBTOTAL` explícitos são pendências sem valor normalizado.
 - O resultado contém `status` (`ready` ou `blocked`), `encoding`, metadados `batch` (ou `null`), `issues` de lote e `rows` com `line`, `kind`, `state`, `reason` e, quando válido, `value`. `ready` indica estrutura utilizável para prévia, não que todas as linhas estão aceitas, nem autorização de ativação. Quando bloqueado, as linhas recuperadas são apenas diagnósticos. Uma falha de codificação não apaga registros separáveis; uma falha em aspas que torna o limite incerto interrompe a leitura. Motivos não incluem valores brutos de linhas rejeitadas. Não há I/O, persistência, conciliação, projeção ou vínculo automático neste módulo.
+
+## Prévia na Demo 02
+
+Abra a demonstração e escolha **Prévia de CSV** no perfil Gestor ou Financeiro. Consulta não oferece a rota; isso é comportamento da demonstração, não controle de acesso de produção. A tela embute apenas os bytes versionados de `import-synthetic.csv` e `import-blocked.csv`; o seletor chama o próprio `previewCsv`. O inventário inclui `LOTE` na contagem, conserva a linha física, expõe valores normalizados e permite filtrar Aceito, Pendente e Rejeitado. No exemplo bloqueado, nem as linhas aceitas podem ser aproveitadas. Campos brutos rejeitados não aparecem na tela. Não há seletor de arquivo, envio, confirmação, persistência, Excel ou integração com as projeções.
+
+Em um checkout do commit de fonte indicado em `dist/README.md`, com as dependências travadas já instaladas:
+
+```sh
+node --test tests/*.test.mjs
+node scripts/build-offline.mjs <SHA-completo-da-fonte> /caminho/novo/lavic-demo-02.html
+node tests/offline.mjs /caminho/novo/lavic-demo-02.html /caminho/evidencia --import-preview
+```
+
+O gerador rejeita arquivos de saída existentes e o nome `lavic-demo-01.html`. Para executar explicitamente o gerador histórico da Demo 01, volte ao commit de fonte `5a0fdcdd25a4f15a7b38d7938db3232dc9a8a8da` em outro worktree (com as dependências disponíveis), entre no diretório desse checkout e rode `node scripts/build-offline.mjs 5a0fdcdd25a4f15a7b38d7938db3232dc9a8a8da /caminho/novo/lavic-demo-01.html`. A cópia publicada anteriormente é o HTML congelado em `8cc72d5`; uma reconstrução nunca o substitui.

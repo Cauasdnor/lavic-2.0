@@ -1,2 +1,3 @@
 assets/Manrope.ttf -text
+tests/fixtures/import-*.csv -text
 / dist
