@@ -59,3 +59,10 @@
 - Fonte: `015b7d415dbc6273b045e777cfe862a84cbdc615`. SHA-256 do HTML: `6e27d92dcb9b6eaab90840b39b388a98532802c9be7b27c6b58b89408a84e30b`.
 - [Como testar](../docs/demo-09.md), [relatório Chromium/axe](lavic-demo-09-evidence/browser.json), [verificação](lavic-demo-09-evidence/verificacao.md) e capturas: [revisão](lavic-demo-09-evidence/acessos-revisao-320.png), [auditoria](lavic-demo-09-evidence/acessos-auditoria-1440.png) e [recusa](lavic-demo-09-evidence/acessos-recusado-768.png).
 - Demos 01 a 08 e todas as suas evidências permanecem inalteradas.
+
+## Demo 10 — 27/11/2026
+
+- [HTML offline](lavic-demo-10.html): **Início → Simular compra → Comparar opções**. Em telas estreitas, **Outras rotas** reúne os exercícios secundários. O **Comparativo** resume o menor saldo e sua data, a situação da reserva quando válida e o total a pagar após 30 dias. A tabela completa fica disponível sob demanda.
+- Fonte: `8adcfb5c7e4729e5ca3b3fae3dfb86c69e0c4534`. SHA-256 do HTML: `8baead54dc06ecc1b6e873f3a2ae96382493107cc791206dfe01bf7138ddf731`.
+- [Como testar](../docs/demo-10.md), [relatório Chromium/axe](lavic-demo-10-evidence/browser.json) e [verificação](lavic-demo-10-evidence/verificacao.md). Capturas: [Início a 320 × 740](lavic-demo-10-evidence/gestor-inicio-dobra-320.png), [cobertura parcial](lavic-demo-10-evidence/gestor-inicio-parcial-dobra-320.png) e [Comparativo móvel](lavic-demo-10-evidence/gestor-comparativo-resumo-320.png).
+- Demos 01 a 09 e todas as suas evidências permanecem inalteradas.
