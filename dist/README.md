@@ -38,3 +38,10 @@
 - Fonte: `3b16b46f747fe34a72329de664509ba7a4d06a79`. SHA-256 do HTML: `a4083621259e5d376a87ff6e39059f7dd7a8c911664e328cf2e38d3132fc0dc8`.
 - [Relatório Chromium/axe](lavic-demo-06-evidence/browser.json), [verificação](lavic-demo-06-evidence/verificacao.md) e capturas: [cobertura completa](lavic-demo-06-evidence/projecao-complete-1440.png), [estimada](lavic-demo-06-evidence/projecao-estimated-768.png) e [recusa](lavic-demo-06-evidence/projecao-refused-320.png).
 - Demos 01 a 05 e suas evidências permanecem inalteradas.
+
+## Demo 07 — 27/11/2026
+
+- [HTML offline](lavic-demo-07.html): **Residual não faturado** separa aberto dos títulos, residual programado e caixa por conta em cinco casos sintéticos. O conflito de cobertura preserva os saldos conhecidos sem conclusão; a recusa não mostra série nem hash.
+- Fonte: `23c099f8901111185cba933dfbf5fb9c1ef83384`. SHA-256 do HTML: `aede2a5075f8111b64376cdf90af3ff33be7db05a04f29f1e57103a6b2e893cf`.
+- [Como testar](../docs/demo-07.md), [relatório Chromium/axe](lavic-demo-07-evidence/browser.json), [verificação](lavic-demo-07-evidence/verificacao.md) e capturas: [título parcialmente pago](lavic-demo-07-evidence/residual-partial-1440.png), [conflito](lavic-demo-07-evidence/residual-conflict-768.png) e [recusa](lavic-demo-07-evidence/residual-refused-320.png).
+- Demos 01 a 06, suas evidências e o caixa histórico permanecem inalterados.
