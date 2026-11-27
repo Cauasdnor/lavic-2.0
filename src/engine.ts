@@ -6,6 +6,7 @@ type Check = typeof checks[number];
 type PurchaseOption = typeof purchaseOptions[number];
 type Option = 'none' | PurchaseOption;
 type CivilDate = string;
+type Premise = Readonly<{ id: string; version: string }>;
 
 type Confirmation = Readonly<{
   snapshotVersion: string;
@@ -19,6 +20,7 @@ type Movement = Readonly<{
   expectedDate: CivilDate | null;
   accountId?: string | null;
   rescheduleConfirmed?: boolean;
+  reflectedInOpening?: boolean;
 } & ({ kind: 'receivable' | 'payable' } | { kind: 'residual'; residualReconciled: boolean })>;
 type Payment = Readonly<{ date: CivilDate; amountCents: number }>;
 type Terms = Readonly<{ state: 'confirmed'; priceCents: number; feesCents: number; payments: readonly Payment[] }
@@ -28,11 +30,13 @@ export type ProjectionInput = Readonly<{
   baseDate: CivilDate;
   evaluationDate: CivilDate;
   snapshotVersion: string;
+  premise: Premise;
   coverage: Readonly<{ version: string; confirmations: Readonly<Partial<Record<Check, Confirmation>>> }>;
   positions: readonly Position[];
   movements: readonly Movement[];
   reserveCents: number;
   includeRescheduledReceivables: boolean;
+  purchasePrincipalCents: number;
   conditions: Readonly<Partial<Record<PurchaseOption, Terms>>>;
 }>;
 
@@ -48,6 +52,7 @@ type Scenario = { classification: 'missing-conditions' } | {
 };
 type Pending = { blocking: boolean } & (
   | { reason: 'coverage'; check: Check }
+  | { reason: 'coverage-conflict'; check: 'unbilledOrders' }
   | { reason: 'no-positions' }
   | { reason: 'unreconciled-balance'; position: Position }
   | { reason: 'unknown-account' | 'unreconciled-residual' | 'unconfirmed-date' | 'rescheduled-receivable-excluded'; movement: Movement }
@@ -56,13 +61,14 @@ export type Projection = {
   baseDate: CivilDate;
   evaluationDate: CivilDate;
   reserveCents: number;
-  versions: { snapshot: string; coverage: string; rules: string };
+  premise: Premise;
+  versions: { snapshot: string; coverage: string; premise: string; rules: string };
   inputHash: string;
   pending: Pending[];
   scenarios: Record<Option, Scenario>;
 };
 
-const rules = '1.0';
+const rules = '1.1';
 const dayMilliseconds = 86_400_000;
 const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
 
@@ -149,7 +155,11 @@ export function project(input: ProjectionInput): Projection {
   if (dayNumber(evaluationDate) < base) throw new RangeError('Evaluation date precedes base date');
   requireId(input.snapshotVersion, 'snapshot version');
   requireId(input.coverage.version, 'coverage version');
+  const premise = { ...input.premise };
+  requireId(premise.id, 'premise ID');
+  requireId(premise.version, 'premise version');
   cents(reserveCents, 0);
+  const principal = cents(input.purchasePrincipalCents, 1);
   const dates = Array.from({ length: 30 }, (_, i) => new Date((base + i + 1) * dayMilliseconds).toISOString().split('T')[0]);
   dayNumber(dates[dates.length - 1]);
   const pending: Pending[] = [];
@@ -163,6 +173,9 @@ export function project(input: ProjectionInput): Projection {
         (confirmation.state !== 'confirmed' && confirmation.state !== 'confirmed-absent') ||
         confirmation.confirmedOn > evaluationDate || confirmation.validThrough < evaluationDate) {
       pending.push({ reason: 'coverage', check, blocking: true });
+    } else if (check === 'unbilledOrders' && confirmation.state === 'confirmed-absent' &&
+        input.movements.some(movement => movement.kind === 'residual')) {
+      pending.push({ reason: 'coverage-conflict', check, blocking: true });
     }
   }
   const opening = new Map<string, bigint>();
@@ -199,7 +212,7 @@ export function project(input: ProjectionInput): Projection {
       pending.push({ reason: 'unreconciled-residual', movement, blocking: true });
       continue;
     }
-    if (expectedDate === baseDate && !overdue) continue;
+    if (expectedDate === baseDate && movement.reflectedInOpening === true) continue;
     if (expectedDate === null || expectedDate <= baseDate || (overdue && rescheduleConfirmed !== true)) {
       pending.push({ reason: 'unconfirmed-date', movement, blocking: kind !== 'receivable' });
       continue;
@@ -223,10 +236,11 @@ export function project(input: ProjectionInput): Projection {
   function purchase(option: PurchaseOption): Scenario {
     const terms = conditions[option];
     if (terms?.state !== 'confirmed' || !terms.payments.length ||
+        BigInt(terms.priceCents) !== principal || (option !== 'term' && terms.feesCents !== 0) ||
         (option === 'cash' && terms.payments.length !== 1) ||
         terms.payments.some(({ date }) => date <= baseDate || date < evaluationDate) ||
         terms.payments.reduce((sum, payment) => sum + BigInt(payment.amountCents), 0n) !==
-          BigInt(terms.priceCents) + BigInt(terms.feesCents)) {
+          principal + BigInt(terms.feesCents)) {
       return { classification: 'missing-conditions' };
     }
     return scenario(dates, opening, deltas, terms.payments, reserveCents, blocked);
@@ -235,8 +249,8 @@ export function project(input: ProjectionInput): Projection {
     cash: purchase('cash'), term: purchase('term'), staged: purchase('staged') };
   const canonical = canonicalJson({ rulesVersion: rules, input: { ...input, positions, movements, conditions } });
   return {
-    baseDate, evaluationDate, reserveCents,
-    versions: { snapshot: input.snapshotVersion, coverage: input.coverage.version, rules },
+    baseDate, evaluationDate, reserveCents, premise,
+    versions: { snapshot: input.snapshotVersion, coverage: input.coverage.version, premise: premise.version, rules },
     inputHash: createHash('sha256').update(canonical).digest('hex'),
     pending, scenarios,
   };
