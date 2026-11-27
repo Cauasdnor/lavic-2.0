@@ -66,3 +66,10 @@
 - Fonte: `8adcfb5c7e4729e5ca3b3fae3dfb86c69e0c4534`. SHA-256 do HTML: `8baead54dc06ecc1b6e873f3a2ae96382493107cc791206dfe01bf7138ddf731`.
 - [Como testar](../docs/demo-10.md), [relatório Chromium/axe](lavic-demo-10-evidence/browser.json) e [verificação](lavic-demo-10-evidence/verificacao.md). Capturas: [Início a 320 × 740](lavic-demo-10-evidence/gestor-inicio-dobra-320.png), [cobertura parcial](lavic-demo-10-evidence/gestor-inicio-parcial-dobra-320.png) e [Comparativo móvel](lavic-demo-10-evidence/gestor-comparativo-resumo-320.png).
 - Demos 01 a 09 e todas as suas evidências permanecem inalteradas.
+
+## Demo 10.1 — 27/11/2026
+
+- [HTML offline](lavic-demo-10.1.html): corrige a perda de foco na tabela do Comparativo ao redimensionar e no seletor de cobertura do Início ao fechar **Outras rotas**.
+- Fonte: `a7713e59cd91513ca99dc15fb8108d6c36d8ce6d`. SHA-256 do HTML: `e9403510455c2a20813789afea7d081dea80ac4881fdb947eea8f9278da330fc`.
+- [Como testar e verificação](lavic-demo-10.1-evidence/verificacao.md), [relatório Chromium/axe](lavic-demo-10.1-evidence/browser.json) e capturas do [foco na tabela](lavic-demo-10.1-evidence/gestor-foco-tabela-redimensionada-320.png) e do [foco no seletor](lavic-demo-10.1-evidence/gestor-foco-cobertura-320.png).
+- Demos 01 a 10 e todas as suas evidências permanecem inalteradas.
