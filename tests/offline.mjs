@@ -12,6 +12,7 @@ import { verifyImport } from './offline-import.mjs';
 import { verifyReconcile } from './offline-reconcile.mjs';
 import { verifyActivation } from './offline-activation.mjs';
 import { verifyCoverage } from './offline-coverage.mjs';
+import { verifyProjection } from './offline-projection.mjs';
 
 const artifact = resolve(process.argv[2]);
 const out = resolve(process.argv[3]);
@@ -77,6 +78,8 @@ try {
     ? await verifyActivation({page, cdp, url, heading, inspect}) : undefined;
   const coverageChecks = process.argv.includes('--coverage-confirmation')
     ? await verifyCoverage({page, cdp, url, heading, inspect}) : undefined;
+  const projectionChecks = process.argv.includes('--batch-projection')
+    ? await verifyProjection({page, cdp, url, heading, inspect}) : undefined;
   for (const width of [320,768,1440]) {
     await page.setViewportSize({width,height:940});
     await page.goto(url);
@@ -188,7 +191,7 @@ try {
   assert.deepEqual([...network], []);
   assert.deepEqual(errors, []);
   const report = {source, artifact:artifact.split('/').pop(), sha256:sha(readFileSync(artifact)), chromium:browser.version(),
-    network:[...network], errors, observations, importChecks, reconcileChecks, activationChecks, coverageChecks, checks: ['30 daily baseline values plus all four option summaries, dates and future payments against the Python oracle at each width',
+    network:[...network], errors, observations, importChecks, reconcileChecks, activationChecks, coverageChecks, projectionChecks, checks: ['30 daily baseline values plus all four option summaries, dates and future payments against the Python oracle at each width',
     'Complete and partial input SHA-256 match native Node', 'Manrope loaded; measured tabular digits at all widths',
     'Trusted Tab/Enter activation and route focus; ArrowRight moves only the comparison table at 320px',
     'Partial, missing terms, bad date, cent mismatch, one-cent edit, three profiles, empty state, reset on reload'],

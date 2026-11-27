@@ -15,3 +15,9 @@ Base congelada: Demo 05 (`50f6eed`). Objetivo: testar um caminho real de lote at
 - O motor recebe a premissa versionada (reserva e política de recebíveis reprogramados) e as condições explícitas do cenário. A projeção retorna os pins e o hash do motor; a leitura da cobertura distingue lacunas de vigência. Série com classificação `inconclusive` não é conclusão; recusa não contém projeção.
 
 Verificação: `node --test tests/projection-review.test.mjs` compara os 30 pontos de cada uma das duas alternativas da carteira sintética com o ledger independente congelado em `tests/fixtures/projection-review.expected.json`, além dos casos de recusa e replay.
+
+## Integração offline da Demo 06
+
+Abra **Ver demonstração → Projeção do lote** como Gestor ou Financeiro. A rota é independente dos exercícios **Ativar lote** e **Confirmar cobertura**, que usam outra carteira. Aqui os bytes originais, a aprovação sintética arquivada, o retrato sucessor, as atestações e as opções de cobertura foram preparados para o ledger de projeção. A data-base é 02/03/2024 e a avaliação é 05/03/2024; o exercício não consulta a data do dispositivo.
+
+Escolha a cobertura fixada e acione **Calcular projeção do lote**. A ausência, estimativa ou validade vencida mantém a série conhecida, sem classificação conclusiva nem folga sobre a reserva. Sem atestação de saldo na data-base, o adaptador recusa e nenhum resultado financeiro é mostrado. A cobertura não vira lançamento. Trocar a seleção limpa o resultado; recalcular o pin anterior reproduz o hash. O caixa de **Início** e as Demos 01–05 não mudam.

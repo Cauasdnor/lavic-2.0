@@ -32,3 +32,6 @@ form{display:grid;gap:1rem}.principal{max-width:24rem}.offers{display:grid;grid-
 
 .coverage-items{padding-inline-start:1.25rem}.coverage-items li+li{margin-block-start:.75rem}
 .coverage .csv-batch dl>div{min-width:0}.coverage .form-actions{flex-wrap:wrap}
+.batch-projection .csv-batch dl>div,.batch-projection .metadata dl>div,.batch-projection #pinned-coverage{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.batch-projection .projection-result{margin-block-start:1.5rem}
+.batch-projection .projection-result .table-scroll{margin-block:1rem}

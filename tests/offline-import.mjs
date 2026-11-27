@@ -32,7 +32,7 @@ export async function verifyImport({page, cdp, url, source, heading, inspect, ca
     await tabTo(changes);
     await page.keyboard.press('Enter');
     assert.equal(await text(page.locator('.build code')), source);
-    assert.match(await text(page.locator('.build')), /Dados sintéticos • Demo 0[2-5] • \d{2}\/\d{2}\/\d{4}/);
+    assert.match(await text(page.locator('.build')), /Dados sintéticos • Demo 0[2-6] • \d{2}\/\d{2}\/\d{4}/);
     await page.keyboard.press('Enter');
     assert.equal(await page.locator('.build details').getAttribute('open'), null);
     await tabTo(route);
