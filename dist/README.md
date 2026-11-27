@@ -24,3 +24,10 @@
 - Fonte: `38c37107ad03b437e45ea8fb10bdebe29b02447f`. SHA-256 do HTML: `8ac2137dda149f8462f83190b938e51b93a0be36df527cc1aa856d2a83f5db0a`.
 - [Relatório Chromium/axe](lavic-demo-04-evidence/browser.json), [verificação](lavic-demo-04-evidence/verificacao.md) e capturas: [revisão](lavic-demo-04-evidence/ativacao-revisao-1440.png), [bloqueio](lavic-demo-04-evidence/ativacao-bloqueada-1440.png) e [retrato ativado](lavic-demo-04-evidence/ativacao-concluida-1440.png).
 - Demos 01 a 03 e suas evidências permanecem inalteradas.
+
+## Demo 05 — 27/11/2026
+
+- [HTML offline](lavic-demo-05.html): após ativar o lote apto, **Confirmar cobertura** abre um checklist separado. Só o registro explícito cria uma versão do exercício. Zero e ausência são distintos; estimativa e confirmação vencida mantêm a leitura parcial. A versão anterior fica em memória e o caixa não muda.
+- Fonte: `3d7aef8ab70982becf13e90f366d77356e6d0f06`. SHA-256 do HTML: `b1bf314af9968ffb96a492ffe21b7f47be55913906bf3cb43a50cb60acd3f818`.
+- [Relatório Chromium/axe](lavic-demo-05-evidence/browser.json), [verificação](lavic-demo-05-evidence/verificacao.md) e capturas: [sem confirmação](lavic-demo-05-evidence/cobertura-nao-confirmada-320.png), [revisão](lavic-demo-05-evidence/cobertura-revisao-768.png), [completa](lavic-demo-05-evidence/cobertura-completa-1440.png), [estimada](lavic-demo-05-evidence/cobertura-estimada-1440.png) e [vencida](lavic-demo-05-evidence/cobertura-vencida-1440.png).
+- Demos 01 a 04 e suas evidências permanecem inalteradas.
