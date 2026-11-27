@@ -1,10 +1,12 @@
 import { project, type Projection, type ProjectionInput } from '../engine.ts';
 import { activateBatch, type ActivationApproval, type ActivationBatch, type Snapshot } from './activate.ts';
 import { evaluateCoverage, type CoverageCheck, type CoverageReading, type CoverageVersion } from './coverage.ts';
-import { previewCsv } from './csv.ts';
+import { previewCsv, type Title } from './csv.ts';
+import { calculateResidual, type ResidualInput } from './residual.ts';
 
 type AccountKey = readonly [source: string, id: string];
 type TitleKey = readonly [source: string, direction: 'P' | 'R', id: string, installment: string];
+type OrderEvidence = NonNullable<ResidualInput['evidence']> & { source: string };
 export type ActivatedReviewInput = Readonly<{
   current: Snapshot;
   incoming: ActivationBatch;
@@ -21,6 +23,7 @@ export type ActivatedReviewInput = Readonly<{
     baseDate: string;
     reconciledAccounts: readonly AccountKey[];
     titles?: readonly Readonly<{ title: TitleKey; state: 'reflected-in-opening' | 'reschedule-confirmed'; date: string }>[];
+    orders?: readonly OrderEvidence[];
   }>;
   premise: ProjectionInput['premise'] & Pick<ProjectionInput, 'reserveCents' | 'includeRescheduledReceivables'>;
   scenario: Pick<ProjectionInput, 'purchasePrincipalCents' | 'conditions'>;
@@ -32,12 +35,68 @@ type Refusal = { status: 'refused'; reason: RefusalReason; message: string };
 type Result = Refusal | { status: 'projected'; projection: Projection; coverage: CoverageReading };
 const refuse = (reason: RefusalReason, message: string): Refusal => ({ status: 'refused', reason, message });
 const id = (value: unknown): value is string => typeof value === 'string' && !!value.trim();
-const accountKey = (source: string, account: string) => JSON.stringify([source, account]);
+const sourceKey = (source: string, id: string) => JSON.stringify([source, id]);
 const validKey = (key: unknown, size: number) => Array.isArray(key) && key.length === size && [...key].every(id);
 function civilDate(value: unknown): value is string {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')) return false;
   const time = Date.parse(`${value}T00:00:00Z`);
   return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;
+}
+
+function addResiduals(positions: Snapshot['positions'], evidence: ActivatedReviewInput['evidence'],
+    movements: ProjectionInput['movements'][number][]): Refusal | undefined {
+  const unmatched = (message: string) => refuse('unreconciled_commitment', message);
+  const orders = new Map<string, OrderEvidence>();
+  for (const entry of evidence.orders ?? []) {
+    if (!id(entry?.source) || !id(entry.scope?.orderId)) return unmatched('Invalid order attestation.');
+    const key = sourceKey(entry.source, entry.scope.orderId);
+    if (orders.has(key)) return unmatched('Duplicate order attestation.');
+    orders.set(key, entry);
+  }
+  const linked = new Map<string, Map<string, Title>>();
+  for (const row of positions) {
+    if (row.kind !== 'TITULO' || row.value.orderId === null) continue;
+    const { direction, id, installment, orderId } = row.value;
+    const key = sourceKey(row.origin.source, orderId);
+    const titles = linked.get(key) ?? new Map<string, Title>();
+    titles.set(JSON.stringify([row.origin.source, direction, id, installment]), row.value);
+    linked.set(key, titles);
+  }
+  const cancellationKeys = new Set<string>();
+  const { companyId, snapshotVersion, baseDate } = evidence;
+  const end = Date.parse(`${baseDate}T00:00:00Z`) + 30 * 86_400_000;
+  for (const row of positions) {
+    if (row.kind !== 'COMPROMISSO') continue;
+    const { id: orderId, originalCents, cancelledCents, schedule } = row.value;
+    const key = sourceKey(row.origin.source, orderId);
+    const result = calculateResidual({ synthetic: true, scope: { companyId, snapshotVersion, baseDate, orderId },
+      assumedCents: originalCents, schedule, evidence: orders.get(key) });
+    if (result.status === 'pending') return unmatched(`Order residual pending: ${result.reason}.`);
+    if ((cancelledCents ?? 0) !== result.cancelledCents) return unmatched('Cancelled amount does not match the snapshot.');
+    const titles = linked.get(key);
+    if ((titles?.size ?? 0) !== result.links.length) return unmatched('Incomplete or extraneous linked title inventory.');
+    for (const link of result.links) {
+      const title = titles?.get(JSON.stringify(link.title));
+      if (!title || title.originalCents !== link.convertedCents || title.openCents !== link.openCents) {
+        return unmatched('Linked title identity, order or amount does not match the snapshot.');
+      }
+    }
+    for (const cancellation of result.cancellations) {
+      const cancellationKey = sourceKey(row.origin.source, cancellation.id);
+      if (cancellationKeys.has(cancellationKey)) return unmatched('Duplicate cancellation attestation in this source.');
+      cancellationKeys.add(cancellationKey);
+    }
+    if (result.status === 'reconciled') {
+      for (const { date, amountCents } of result.schedule) {
+        if (Date.parse(`${date}T00:00:00Z`) > end) return unmatched('Residual schedule exceeds the 30-day projection.');
+        movements.push({ id: JSON.stringify(['residual', row.origin.source, orderId, date]), kind: 'residual',
+          amountCents, dueDate: date, expectedDate: date, accountId: null, residualReconciled: true });
+      }
+    }
+    orders.delete(key);
+    linked.delete(key);
+  }
+  if (orders.size || linked.size) return unmatched('Order evidence or linked title does not name a commitment in this source.');
 }
 
 // Replay the archived approval: successor rows alone cannot prove the batch cutoff or its review digest.
@@ -76,7 +135,8 @@ export function projectActivatedReview(input: ActivatedReviewInput): Result {
   }
 
   if (evidence?.companyId !== companyId || evidence.snapshotVersion !== snapshotVersion || evidence.baseDate !== baseDate ||
-      !Array.isArray(evidence.reconciledAccounts) || (evidence.titles !== undefined && !Array.isArray(evidence.titles))) {
+      !Array.isArray(evidence.reconciledAccounts) || (evidence.titles !== undefined && !Array.isArray(evidence.titles)) ||
+      (evidence.orders !== undefined && !Array.isArray(evidence.orders))) {
     return refuse('invalid_evidence', 'Attestations must be explicit and pinned to this company, snapshot and cutoff.');
   }
   const positions: ProjectionInput['positions'][number][] = [];
@@ -88,7 +148,7 @@ export function projectActivatedReview(input: ActivatedReviewInput): Result {
   const titleEvidence = new Map<string, NonNullable<ActivatedReviewInput['evidence']['titles']>[number]>();
   for (const key of evidence.reconciledAccounts) {
     if (!validKey(key, 2)) return refuse('invalid_evidence', 'Invalid balance attestation.');
-    const encoded = accountKey(key[0], key[1]);
+    const encoded = sourceKey(key[0], key[1]);
     if (reconciled.has(encoded)) {
       return refuse('invalid_evidence', 'Duplicate or invalid balance attestation.');
     }
@@ -110,11 +170,8 @@ export function projectActivatedReview(input: ActivatedReviewInput): Result {
     if (!civilDate(row.origin.baseDate) || row.origin.baseDate > baseDate || !id(row.origin.source) || !id(row.value.id)) {
       return refuse('ambiguous_position', 'A position has invalid identity or originates after the cutoff.');
     }
-    if (row.kind === 'COMPROMISSO' || (row.kind === 'TITULO' && row.value.orderId !== null)) {
-      return refuse('unreconciled_commitment', 'Commitments and linked titles require residual reconciliation.');
-    }
     if (row.kind !== 'CONTA') continue;
-    const accountId = accountKey(row.origin.source, row.value.id);
+    const accountId = sourceKey(row.origin.source, row.value.id);
     if (accounts.has(accountId)) return refuse('ambiguous_position', 'Duplicate account identity.');
     accounts.add(accountId);
     const attested = reconciled.delete(accountId);
@@ -126,6 +183,8 @@ export function projectActivatedReview(input: ActivatedReviewInput): Result {
   if (!opening.size) {
     return refuse('no_reconciled_balance', 'No attested account balance is dated at the cutoff.');
   }
+  const residualRefusal = addResiduals(snapshot.positions, evidence, movements);
+  if (residualRefusal) return residualRefusal;
   for (const row of snapshot.positions) {
     if (row.kind !== 'TITULO') continue;
     const { direction, id: titleId, installment, dueDate, expectedDate, accountId, openCents } = row.value;
@@ -136,7 +195,7 @@ export function projectActivatedReview(input: ActivatedReviewInput): Result {
     titles.add(key);
     const proof = titleEvidence.get(key);
     if (openCents === 0) continue;
-    const account = accountId === null ? null : accountKey(row.origin.source, accountId);
+    const account = accountId === null ? null : sourceKey(row.origin.source, accountId);
     if (account !== null && !accounts.has(account)) {
       return refuse('ambiguous_position', 'An open title refers to an account missing in its source.');
     }

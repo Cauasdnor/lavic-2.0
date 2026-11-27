@@ -55,6 +55,7 @@ test('approved synthetic review matches the independent 30-day ledger in whole c
   const { input } = archived();
   const { projection, coverage } = projected(input);
   assert.equal(coverage.status, 'complete');
+  assert.equal(projection.inputHash, '155df34ca996cb252f72f1edebfffe9eda8893ca77e6bca247b4fd5c42c3a996');
   assert.deepEqual(projection.versions, { snapshot: input.snapshotVersion, coverage: input.coverageVersion,
     premise: 'v1', rules: '1.1' });
   assert.deepEqual(projection.pending, []);
