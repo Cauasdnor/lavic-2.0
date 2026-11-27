@@ -17,3 +17,10 @@
 - Fonte: `3ed703acffe38c0c956fa76ff0a8d0a096b6d5b2`. SHA-256 do HTML: `e8e4f3dd5b94aa5cf64677b7588d7fefefe600628ed813fe6a2c11a9c6e75fe1`.
 - [Relatório Chromium/axe](lavic-demo-03-evidence/browser.json), [verificação da entrega](lavic-demo-03-evidence/verificacao.md) e capturas: [revisão](lavic-demo-03-evidence/lotes-revisao-1440.png), [bloqueio](lavic-demo-03-evidence/lotes-bloqueado-1440.png) e [rolagem por teclado](lavic-demo-03-evidence/lotes-rolagem-320.png).
 - Demos 01 e 02 e suas evidências permanecem inalteradas.
+
+## Demo 04 — 27/11/2026
+
+- [HTML offline](lavic-demo-04.html): **Ativar lote** cria um novo retrato do exercício somente após revisão e confirmação explícita. O anterior permanece disponível, a cobertura da nova versão fica não confirmada e o caixa não muda. O lote bloqueado só oferece diagnóstico.
+- Fonte: `38c37107ad03b437e45ea8fb10bdebe29b02447f`. SHA-256 do HTML: `8ac2137dda149f8462f83190b938e51b93a0be36df527cc1aa856d2a83f5db0a`.
+- [Relatório Chromium/axe](lavic-demo-04-evidence/browser.json), [verificação](lavic-demo-04-evidence/verificacao.md) e capturas: [revisão](lavic-demo-04-evidence/ativacao-revisao-1440.png), [bloqueio](lavic-demo-04-evidence/ativacao-bloqueada-1440.png) e [retrato ativado](lavic-demo-04-evidence/ativacao-concluida-1440.png).
+- Demos 01 a 03 e suas evidências permanecem inalteradas.
