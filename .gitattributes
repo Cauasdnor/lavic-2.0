@@ -1,5 +1,6 @@
 assets/Manrope.ttf -text
 tests/fixtures/import-*.csv -text
+tests/fixtures/import-*.xlsx binary
 tests/fixtures/reconcile-*.csv -text
 tests/fixtures/activation-*.csv -text
 tests/fixtures/projection-review.csv -text
