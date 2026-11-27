@@ -31,3 +31,10 @@
 - Fonte: `3d7aef8ab70982becf13e90f366d77356e6d0f06`. SHA-256 do HTML: `b1bf314af9968ffb96a492ffe21b7f47be55913906bf3cb43a50cb60acd3f818`.
 - [Relatório Chromium/axe](lavic-demo-05-evidence/browser.json), [verificação](lavic-demo-05-evidence/verificacao.md) e capturas: [sem confirmação](lavic-demo-05-evidence/cobertura-nao-confirmada-320.png), [revisão](lavic-demo-05-evidence/cobertura-revisao-768.png), [completa](lavic-demo-05-evidence/cobertura-completa-1440.png), [estimada](lavic-demo-05-evidence/cobertura-estimada-1440.png) e [vencida](lavic-demo-05-evidence/cobertura-vencida-1440.png).
 - Demos 01 a 04 e suas evidências permanecem inalteradas.
+
+## Demo 06 — 27/11/2026
+
+- [HTML offline](lavic-demo-06.html): **Projeção do lote** reexecuta a aprovação sintética arquivada e mostra 30 dias de caixa sem compra e à vista. A cobertura é fixada ao retrato; ausência, estimativa e vencimento mantêm a leitura preliminar. Sem atestação de saldo, o cálculo é recusado.
+- Fonte: `3b16b46f747fe34a72329de664509ba7a4d06a79`. SHA-256 do HTML: `a4083621259e5d376a87ff6e39059f7dd7a8c911664e328cf2e38d3132fc0dc8`.
+- [Relatório Chromium/axe](lavic-demo-06-evidence/browser.json), [verificação](lavic-demo-06-evidence/verificacao.md) e capturas: [cobertura completa](lavic-demo-06-evidence/projecao-complete-1440.png), [estimada](lavic-demo-06-evidence/projecao-estimated-768.png) e [recusa](lavic-demo-06-evidence/projecao-refused-320.png).
+- Demos 01 a 05 e suas evidências permanecem inalteradas.
