@@ -1,29 +1,31 @@
 import React, { useState } from 'react';
 import { money } from '../money.ts';
 import { previewCsv } from './csv.ts';
+import type { Position } from './reconcile.ts';
 
 declare const __CSV_VALID__: string;
 declare const __CSV_BLOCKED__: string;
 const fixtures = { valid: __CSV_VALID__, blocked: __CSV_BLOCKED__ } as const;
 type Example = keyof typeof fixtures;
 type Row = ReturnType<typeof previewCsv>['rows'][number];
-const states = { aceito: 'Aceito', pendente: 'Pendente', rejeitado: 'Rejeitado' } as const;
+export const states = { aceito: 'Aceito', pendente: 'Pendente', rejeitado: 'Rejeitado' } as const;
 const reasons: Readonly<Partial<Record<string, string>>> = {
   ok: 'Sem ressalvas', tipo_invalido: 'Tipo de registro desconhecido',
   conta_desconhecida: 'Conta informada não consta entre as contas aceitas',
   aberto_maior_original: 'Valor em aberto maior que o original',
+  data_invalida: 'Data inválida',
 };
-const reason = (code: string) => reasons[code] ?? code.replaceAll('_', ' ');
+export const reason = (code: string) => reasons[code] ?? code.replaceAll('_', ' ');
 const civil = (iso: string) => iso.split('-').reverse().join('/');
-const date = (iso: string) => <time dateTime={iso}>{civil(iso)}</time>;
+export const date = (iso: string) => <time dateTime={iso}>{civil(iso)}</time>;
 const amount = (cents: number) => <span className="amount">{money(cents)}</span>;
 const parse = (sample: Example) => previewCsv(Uint8Array.from(atob(fixtures[sample]), byte => byte.charCodeAt(0)));
 
-function Fields({items}: {items: [string, React.ReactNode][]}) {
+export function Fields({items}: {items: [string, React.ReactNode][]}) {
   return <dl>{items.map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value ?? '—'}</dd></div>)}</dl>;
 }
 
-function RowValue({row}: {row: Row}) {
+export function RowValue({row}: {row: Row | Position}) {
   if (!row.value) return <>{row.kind === 'LOTE' && row.state === 'aceito' ? 'Veja os metadados do lote.' : '—'}</>;
   if (row.kind === 'CONTA') {
     const {id,name,balanceCents,balanceDate} = row.value;

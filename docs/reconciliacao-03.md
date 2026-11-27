@@ -18,3 +18,17 @@ Com `status: 'reviewable'`, cada diferença traz `identity`, `status`, `reason`,
 - Sem correspondência, posições fora da fonte, do tipo ou da conta declarada ficam `preservado`, com a proveniência original em `before`. A ausência de saldo, compromisso, título sem conta ou título já sem valor em aberto não é conclusiva. Para um título em aberto, só a mesma fonte, `TITULO` no escopo e a conta declarada permitem `baixado?`. O ponto de interrogação é uma pendência de revisão: `after` continua `null` e a posição em `before` não é liquidada nem zerada.
 - Se um título rejeitado não tiver identidade segura (inclusive numa prévia padrão sem a chave opcional), nenhuma ausência de título na fonte e nas contas declaradas vira `baixado?`. Não usamos a conta de uma linha rejeitada para estreitar essa proteção: a conta prevista pode ter mudado. Isso não impede comparar linhas aceitas de identidade conhecida ou preservar outras fontes.
 - O comparador não cria retratos, não confirma cobertura ou quitação e não altera saldos, vínculos, conversão ou projeção. Não aceita XLSX nem realiza I/O. As regras de v0 são provisórias e só foram exercitadas com fixtures sintéticas.
+
+## Revisão na Demo 03
+
+Abra o HTML pelo [índice das demonstrações](../dist/README.md), selecione **Ver demonstração** e depois **Comparar lotes** no perfil Gestor ou Financeiro. Consulta não oferece essa rota; o seletor não é autenticação nem controle de acesso real. O exemplo revisável compara os bytes versionados de `reconcile-incoming.csv` aos retratos de `reconcile-before.csv` e `reconcile-other-source.csv`, interpretados pelo mesmo parser. O seletor fechado também oferece `import-blocked.csv`: nele só aparecem o escopo declarado e os diagnósticos, sem diferenças, valores ou posições. **Baixado?** indica ausência para revisão; não confirma pagamento. Não há importação de arquivos, confirmação, persistência ou alteração no caixa.
+
+Para reproduzir, use outro checkout no SHA completo de fonte do índice, com as dependências travadas já instaladas. Não escreva sobre as demonstrações congeladas:
+
+```sh
+node --test tests/*.test.mjs
+node scripts/build-offline.mjs <SHA-completo-da-fonte> /caminho/novo/lavic-demo-03.html
+node tests/offline.mjs /caminho/novo/lavic-demo-03.html /caminho/evidencia --batch-comparison --import-preview
+```
+
+Para reproduzir a Demo 02, use o gerador no seu próprio commit de fonte `512d846212761b7606c713b49ef0d116c46e9889` em outro checkout. O gerador da Demo 03 recusa os nomes canônicos das Demos 01 e 02, além de qualquer arquivo de saída existente.

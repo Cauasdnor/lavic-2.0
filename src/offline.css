@@ -21,3 +21,8 @@ form{display:grid;gap:1rem}.principal{max-width:24rem}.offers{display:grid;grid-
 .csv-table dl{display:flex;flex-wrap:wrap;gap:.4rem 1.15rem}.csv-table dd{white-space:pre-line;overflow-wrap:anywhere}
 .csv-state{display:inline-block;font-weight:800;border:1px solid currentColor;border-radius:.3rem;padding:.08rem .46rem}
 .csv-aceito{color:#b8f2d3}.csv-pendente{color:#ffe198}.csv-rejeitado{color:var(--warm)}
+
+.batch-table{min-width:62rem;table-layout:fixed}.batch-table thead th:nth-child(1){width:16%}.batch-table thead th:nth-child(2){width:16%}.batch-table thead th:nth-child(5){width:9%}
+.batch-table th small{display:block;color:var(--ice);font-weight:600;margin-top:.25rem}.batch-table th,.batch-table td{overflow-wrap:anywhere}
+.batch-table td>p{margin:.4rem 0 0}.batch-position>p{font-size:.875rem;margin:0 0 .5rem}.batch-position+.batch-position{border-top:1px solid var(--line);margin-top:.75rem;padding-top:.75rem}
+.batch-position dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem .75rem;font-size:.9rem}.batch-position ul{margin:0;padding-inline-start:1rem}.batch-diagnostics{min-width:31rem}.batch-review .csv-verdict ul{margin-bottom:0}
